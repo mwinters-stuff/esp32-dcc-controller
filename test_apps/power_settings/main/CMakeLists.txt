@@ -1,0 +1,13 @@
+idf_component_register(
+  SRCS
+    "app_main.cpp"
+    "test_power_settings.cpp"
+    "../../../main/utilities/PowerSettings.cpp"
+  INCLUDE_DIRS
+    "."
+    "../../../main"
+    "../../../main/utilities"
+  PRIV_REQUIRES
+    unity
+    nvs_flash
+)
