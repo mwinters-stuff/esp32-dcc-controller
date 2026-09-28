@@ -8,6 +8,7 @@
  * keeping the UI layer decoupled from the TCP/protocol thread.
  */
 #include "dcc_delegate.h"
+#include <esp_log.h>
 #include <esp_timer.h>
 
 #include "definitions.h"
@@ -19,6 +20,8 @@
 // send via lv_async_call so that delegate callbacks (which fire from wifi_loop_task)
 // are safe to use.
 namespace {
+
+const char *TAG = "DCCDelegate";
 
 // Schedules an lv_msg_send for a bare message ID (no payload) on the LVGL
 // thread.
@@ -104,33 +107,35 @@ void async_send_u8(uint32_t msg_id, uint8_t value) {
 
 // Called when the server version string is received; fires MSG_DCC_SERVER_VERSION.
 void DCCEXProtocolDelegateImpl::receivedServerVersion(int major, int minor, int patch) {
-  printf("Server Version: %d.%d.%d\n", major, minor, patch);
+  ESP_LOGI(TAG, "Server Version: %d.%d.%d", major, minor, patch);
 }
 
 // Called when the server sends a broadcast message; logged to stdout.
-void DCCEXProtocolDelegateImpl::receivedMessage(const char *message) { printf("Broadcast Message: %s\n", message); }
+void DCCEXProtocolDelegateImpl::receivedMessage(const char *message) {
+  ESP_LOGI(TAG, "Broadcast Message: %s", message);
+}
 
 // Called when the full roster list has been received; fires MSG_ROSTER_UPDATED.
 void DCCEXProtocolDelegateImpl::receivedRosterList() {
-  printf("Roster list received.\n");
+  ESP_LOGI(TAG, "Roster list received.");
   async_send(MSG_DCC_ROSTER_LIST_RECEIVED);
 }
 
 // Called when the full turnout list has been received; fires MSG_TURNOUT_LIST_UPDATED.
 void DCCEXProtocolDelegateImpl::receivedTurnoutList() {
-  printf("Turnout list received.\n");
+  ESP_LOGI(TAG, "Turnout list received.");
   async_send(MSG_DCC_TURNOUT_LIST_RECEIVED);
 }
 
 // Called when the full route list has been received; fires MSG_ROUTE_LIST_UPDATED.
 void DCCEXProtocolDelegateImpl::receivedRouteList() {
-  printf("Route list received.\n");
+  ESP_LOGI(TAG, "Route list received.");
   async_send(MSG_DCC_ROUTE_LIST_RECEIVED);
 }
 
 // Called when the full turntable list has been received; fires MSG_TURNTABLE_LIST_UPDATED.
 void DCCEXProtocolDelegateImpl::receivedTurntableList() {
-  printf("Turntable list received.\n");
+  ESP_LOGI(TAG, "Turntable list received.");
   async_send(MSG_DCC_TURNTABLE_LIST_RECEIVED);
 }
 
@@ -170,25 +175,25 @@ void DCCEXProtocolDelegateImpl::receivedLocoBroadcast(int address, int speed, Di
 
 // Called when global track power state changes; fires MSG_TRACK_POWER_UPDATED.
 void DCCEXProtocolDelegateImpl::receivedTrackPower(TrackPower state) {
-  printf("Track Power State: %d\n", state);
+  ESP_LOGI(TAG, "Track Power State: %d", static_cast<int>(state));
   async_send_u8(MSG_DCC_TRACK_POWER_CHANGED, static_cast<uint8_t>(state));
 }
 
 // Called for per-track power updates; fires MSG_INDIVIDUAL_TRACK_POWER_UPDATED.
 void DCCEXProtocolDelegateImpl::receivedIndividualTrackPower(TrackPower state, int track) {
-  printf("Individual Track Power: Track=%d, State=%d\n", track, state);
+  ESP_LOGI(TAG, "Individual Track Power: Track=%d, State=%d", track, static_cast<int>(state));
   async_send_u8(MSG_DCC_TRACK_POWER_CHANGED, static_cast<uint8_t>(state));
 }
 
 // Called when a track's operational mode changes; logged to stdout.
 void DCCEXProtocolDelegateImpl::receivedTrackType(char track, TrackManagerMode type, int address) {
-  printf("Track Type: Track=%c, Type=%d, Address=%d\n", track, type, address);
+  ESP_LOGI(TAG, "Track Type: Track=%c, Type=%d, Address=%d", track, static_cast<int>(type), address);
 }
 
 // Called when a turnout throw/close event is confirmed by the server;
 // fires MSG_TURNOUT_ACTION.
 void DCCEXProtocolDelegateImpl::receivedTurnoutAction(int turnoutId, bool thrown) {
-  printf("Turnout Action: ID=%d, Thrown=%s\n", turnoutId, thrown ? "true" : "false");
+  ESP_LOGI(TAG, "Turnout Action: ID=%d, Thrown=%s", turnoutId, thrown ? "true" : "false");
   TurnoutActionData turnoutActionData = {
       .turnoutId = turnoutId,
       .thrown = thrown,
@@ -199,7 +204,7 @@ void DCCEXProtocolDelegateImpl::receivedTurnoutAction(int turnoutId, bool thrown
 // Called when a turntable move is initiated or completes;
 // fires MSG_TURNTABLE_ACTION.
 void DCCEXProtocolDelegateImpl::receivedTurntableAction(int turntableId, int position, bool moving) {
-  printf("Turntable Action: ID=%d, Position=%d, Moving=%s\n", turntableId, position, moving ? "true" : "false");
+  ESP_LOGI(TAG, "Turntable Action: ID=%d, Position=%d, Moving=%s", turntableId, position, moving ? "true" : "false");
   TurntableActionData turntableActionData = {
       .turntableId = turntableId,
       .position = position,
@@ -209,23 +214,25 @@ void DCCEXProtocolDelegateImpl::receivedTurntableAction(int turntableId, int pos
 }
 
 // Called when a programming-track loco address read completes; logged to stdout.
-void DCCEXProtocolDelegateImpl::receivedReadLoco(int address) { printf("Read Loco Address: %d\n", address); }
+void DCCEXProtocolDelegateImpl::receivedReadLoco(int address) { ESP_LOGI(TAG, "Read Loco Address: %d", address); }
 
 // Called when CV validation completes; fires MSG_CV_VALIDATED.
 void DCCEXProtocolDelegateImpl::receivedValidateCV(int cv, int value) {
-  printf("Validate CV: CV=%d, Value=%d\n", cv, value);
+  ESP_LOGI(TAG, "Validate CV: CV=%d, Value=%d", cv, value);
 }
 
 // Called when a CV bit validation result arrives; logged to stdout.
 void DCCEXProtocolDelegateImpl::receivedValidateCVBit(int cv, int bit, int value) {
-  printf("Validate CV Bit: CV=%d, Bit=%d, Value=%d\n", cv, bit, value);
+  ESP_LOGI(TAG, "Validate CV Bit: CV=%d, Bit=%d, Value=%d", cv, bit, value);
 }
 
 // Called when a loco address write completes; logged to stdout.
-void DCCEXProtocolDelegateImpl::receivedWriteLoco(int address) { printf("Write Loco Address: %d\n", address); }
+void DCCEXProtocolDelegateImpl::receivedWriteLoco(int address) { ESP_LOGI(TAG, "Write Loco Address: %d", address); }
 
-void DCCEXProtocolDelegateImpl::receivedWriteCV(int cv, int value) { printf("Write CV: CV=%d, Value=%d\n", cv, value); }
+void DCCEXProtocolDelegateImpl::receivedWriteCV(int cv, int value) {
+  ESP_LOGI(TAG, "Write CV: CV=%d, Value=%d", cv, value);
+}
 
 void DCCEXProtocolDelegateImpl::receivedScreenUpdate(int screen, int row, const char *message) {
-  printf("Screen Update: Screen=%d, Row=%d, Message=%s\n", screen, row, message);
+  ESP_LOGI(TAG, "Screen Update: Screen=%d, Row=%d, Message=%s", screen, row, message);
 }

@@ -140,7 +140,7 @@ void WifiControl::connectToServer(const char *server_ip, uint16_t port) {
   ip_addr_t server_addr;
 
   if (!ipaddr_aton(server_ip, &server_addr)) {
-    printf("Invalid IP address\n");
+    ESP_LOGI(TAG, "Invalid IP address");
     return;
   }
 
@@ -148,7 +148,7 @@ void WifiControl::connectToServer(const char *server_ip, uint16_t port) {
   struct tcp_pcb *pcb = tcp_new();
   UNLOCK_TCPIP_CORE();
   if (pcb == nullptr) {
-    printf("Failed to create PCB\n");
+    ESP_LOGI(TAG, "Failed to create PCB");
     return;
   }
 
@@ -163,7 +163,7 @@ void WifiControl::connectToServer(const char *server_ip, uint16_t port) {
   err_t err = tcp_connect(pcb, &server_addr, port, tcp_connected_callback);
   UNLOCK_TCPIP_CORE();
   if (err != ERR_OK) {
-    ESP_LOGI(TAG, "Failed to initiate connection: %d\n", err);
+    ESP_LOGI(TAG, "Failed to initiate connection: %d", err);
     LOCK_TCPIP_CORE();
     enum tcp_state state = pcb->state;
     if (state != CLOSED && state != TIME_WAIT) {
@@ -205,7 +205,7 @@ void WifiControl::connectToServer(const char *server_ip, uint16_t port) {
   }
 
   LOCK_TCPIP_CORE();
-  ESP_LOGI(TAG, "Connected to server: %s:%d\n", ipaddr_ntoa(&pcb->remote_ip), pcb->remote_port);
+  ESP_LOGI(TAG, "Connected to server: %s:%d", ipaddr_ntoa(&pcb->remote_ip), pcb->remote_port);
   // TCPSocketStream constructor calls tcp_recv/tcp_arg — must stay inside the lock
   auto *newStream = new TCPSocketStream(pcb);
   UNLOCK_TCPIP_CORE();

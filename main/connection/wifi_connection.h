@@ -5,6 +5,7 @@
 #include "freertos/queue.h"
 #include <DCCStream.h>
 #include <cstring>
+#include <esp_log.h>
 #include <esp_timer.h> // For get_absolute_time(), to_ms_since_boot()
 #include <lwip/opt.h>
 #include <lwip/priv/tcp_priv.h>
@@ -22,6 +23,7 @@ extern QueueHandle_t tcp_fail_queue;
 
 class TCPSocketStream : public Stream {
 private:
+  static constexpr const char *TAG = "TCPSocketStream";
   struct tcp_pcb *pcb;
   struct pbuf *recv_buffer;
   bool failed = false;
@@ -54,7 +56,7 @@ private:
     TCPSocketStream *stream = static_cast<TCPSocketStream *>(arg);
     if (p == nullptr) {
       // Connection closed by peer.
-      printf("Connection closed by remote host\n");
+      ESP_LOGI(TAG, "Connection closed by remote host");
       // Deregister all callbacks and close the PCB before we lose our
       // reference.  Without this the PCB stays alive in lwIP with arg
       // pointing to 'stream'; if the heap reuses that address for a new
@@ -159,7 +161,7 @@ public:
       return size;
     }
     UNLOCK_TCPIP_CORE();
-    printf("Error writing to TCP socket: %d\n", err);
+    ESP_LOGI(TAG, "Error writing to TCP socket: %d", err);
     failed = true;
     // Notify main core of TCP failure
     enqueue_fail_err(err);
@@ -223,7 +225,7 @@ public:
     if (awaiting_heartbeat) {
       int64_t elapsed = esp_timer_get_time() - heartbeat_sent_time;
       if (elapsed > 10000000) { // 10 seconds
-        printf("Heartbeat timeout\n");
+        ESP_LOGI(TAG, "Heartbeat timeout");
         awaiting_heartbeat = false;
         err_t timeout_err = ERR_TIMEOUT;
         enqueue_fail_err(timeout_err);
@@ -255,6 +257,7 @@ public:
 };
 
 class LoggingStream : public Stream {
+  static constexpr const char *TAG = "LoggingStream";
 
 public:
   using Print::write;
@@ -292,8 +295,7 @@ public:
     // End the variable argument list
     va_end(args);
 
-    printf("%s", buffer);
-    printf("\n");
+    ESP_LOGI(TAG, "%s", buffer);
   }
 
   // Send a string
@@ -311,7 +313,7 @@ public:
     // End the variable argument list
     va_end(args);
 
-    printf("%s", buffer);
+    ESP_LOGI(TAG, "%s", buffer);
   }
 
   // Destructor to close the socket

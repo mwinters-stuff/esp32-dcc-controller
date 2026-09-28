@@ -5,14 +5,18 @@ firmware image (no OS/host build); there is no unit test suite for `main/` — v
 
 ## Build
 
-Requires ESP-IDF v5.5.4 sourced into the shell (`source /home/mathew/.esp/v5.5.4/esp-idf/export.sh` or the
-`~/.espressif` path in `.vscode/settings.json`).
+Requires ESP-IDF v5.5.5 activated in the shell: `source /home/mathew/.espressif/tools/activate_idf_v5.5.5.sh`
+(`~/.espressif/v5.5.5/esp-idf/export.sh` fails — its python_env is missing).
 
 ```bash
 idf.py set-target esp32s3   # only needed once / after a clean
 idf.py build
-idf.py -p /dev/ttyUSB0 flash monitor   # flash + serial monitor (Ctrl+] to exit)
+idf.py -p <PORT> flash monitor   # flash + serial monitor (Ctrl+] to exit)
 ```
+
+The serial port depends on which USB socket is used (e.g. `/dev/ttyACM0` for the S3's native USB-JTAG/serial,
+`/dev/ttyUSBn` for the CP210x UART bridge) — check `ls /dev/ttyACM* /dev/ttyUSB*` rather than assuming the README's
+port. If JTAG flashing via OpenOCD fails ("Algorithm accidentally stopped"), flash over UART with `idf.py` instead.
 
 There is no `idf.py test`/host unit test target for this app. Treat a clean `idf.py build` as the correctness check
 for any change. `idf.py menuconfig` edits `sdkconfig` (e.g. rotary encoder GPIO pins/defaults come from
