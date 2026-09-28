@@ -307,7 +307,11 @@ void WifiControl::loop() {
     disconnect();
     ESP_LOGI(TAG, "Disconnected from server due to error");
     ESP_LOGI(TAG, "Posting MSG_DCC_DISCONNECTED");
-    lv_msg_send(MSG_DCC_DISCONNECTED, nullptr);
+    lv_async_call_safe(
+        [](void *) {
+          lv_msg_send(MSG_DCC_DISCONNECTED, nullptr);
+        },
+        nullptr);
   }
 }
 

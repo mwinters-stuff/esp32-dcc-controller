@@ -37,7 +37,7 @@ void WifiConnectScreen::wifi_connected_callback(lv_msg_t *msg) {
           return;
 
         // Defer cleanup/navigation to avoid tearing down UI in timer callback context.
-        lv_async_call(
+        lv_async_call_safe(
             [](void *arg) {
               auto *screen = static_cast<WifiConnectScreen *>(arg);
               if (!screen || screen->isCleanedUp)
@@ -256,7 +256,7 @@ void WifiConnectScreen::event_keyboard_callback(lv_event_t *e) {
     lv_obj_add_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
 
     auto *ctx = new std::pair<WifiConnectScreen *, std::weak_ptr<Screen>>(this, parentScreen_);
-    lv_async_call(
+    lv_async_call_safe(
         [](void *arg) {
           auto *data = static_cast<std::pair<WifiConnectScreen *, std::weak_ptr<Screen>> *>(arg);
           auto *self = data->first;

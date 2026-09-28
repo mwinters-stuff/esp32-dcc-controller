@@ -13,7 +13,7 @@
   "editor.tabSize": 2,
   "editor.detectIndentation": false,
   "editor.formatOnSave": true,
-  "idf.currentSetup": "/home/mathew/.espressif/v5.5.4/esp-idf",
+  "idf.currentSetup": "/home/mathew/.espressif/v5.5.5/esp-idf",
   "clangd.path": "/home/mathew/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin/clangd",
   "clangd.arguments": [
     "--background-index",

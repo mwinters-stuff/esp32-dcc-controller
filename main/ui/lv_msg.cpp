@@ -21,6 +21,14 @@ struct lv_msg_sub_dsc_t {
 
 static std::vector<lv_msg_sub_dsc_t *> s_subs;
 
+// The LVGL global mutex is recursive, so this is also safe from the LVGL task.
+lv_result_t lv_async_call_safe(lv_async_cb_t cb, void *user_data) {
+  lv_lock();
+  lv_result_t res = lv_async_call(cb, user_data);
+  lv_unlock();
+  return res;
+}
+
 // Returns (and lazily creates) the singleton mutex that protects s_subs.
 static SemaphoreHandle_t subs_mutex() {
   static SemaphoreHandle_t m = xSemaphoreCreateMutex();

@@ -107,7 +107,7 @@ void WifiListScreen::scanWifiTask() {
   ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&ap_count));
   if (ap_count == 0) {
     ESP_LOGI(TAG, "No APs found");
-    lv_async_call(
+    lv_async_call_safe(
         [](void *data) {
           auto *self = static_cast<WifiListScreen *>(data);
           if (self->isCleanedUp)
@@ -126,7 +126,7 @@ void WifiListScreen::scanWifiTask() {
   auto *results = new std::vector<wifi_ap_record_t>(ap_info);
 
   // Now update UI safely
-  lv_async_call(
+  lv_async_call_safe(
       [](void *data) {
         auto *ctx = static_cast<std::pair<WifiListScreen *, std::vector<wifi_ap_record_t> *> *>(data);
         if (ctx->first->isCleanedUp) {

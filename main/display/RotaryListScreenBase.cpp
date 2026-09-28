@@ -70,7 +70,7 @@ void RotaryListScreenBase::processPendingRotate() {
   }
 
   if (pendingRotateSteps_.load(std::memory_order_relaxed) != 0 && !rotateProcessQueued_.exchange(true)) {
-    if (lv_async_call(&RotaryListScreenBase::rotary_process_trampoline, this) != LV_RESULT_OK) {
+    if (lv_async_call_safe(&RotaryListScreenBase::rotary_process_trampoline, this) != LV_RESULT_OK) {
       rotateProcessQueued_.store(false, std::memory_order_relaxed);
     }
   }
@@ -84,7 +84,7 @@ void RotaryListScreenBase::rotary_rotate_trampoline(int32_t delta, void *userDat
 
   self->pendingRotateSteps_.fetch_add(delta, std::memory_order_relaxed);
   if (!self->rotateProcessQueued_.exchange(true)) {
-    if (lv_async_call(&RotaryListScreenBase::rotary_process_trampoline, self) != LV_RESULT_OK) {
+    if (lv_async_call_safe(&RotaryListScreenBase::rotary_process_trampoline, self) != LV_RESULT_OK) {
       self->rotateProcessQueued_.store(false, std::memory_order_relaxed);
     }
   }
@@ -96,7 +96,7 @@ void RotaryListScreenBase::rotary_click_trampoline(void *userData) {
     return;
   }
 
-  lv_async_call(
+  lv_async_call_safe(
       [](void *ctx) {
         auto *screen = static_cast<RotaryListScreenBase *>(ctx);
         if (screen && screen->rotaryInputEnabled()) {
@@ -112,7 +112,7 @@ void RotaryListScreenBase::rotary_double_click_trampoline(void *userData) {
     return;
   }
 
-  lv_async_call(
+  lv_async_call_safe(
       [](void *ctx) {
         auto *screen = static_cast<RotaryListScreenBase *>(ctx);
         if (screen && screen->rotaryInputEnabled()) {
@@ -128,7 +128,7 @@ void RotaryListScreenBase::rotary_long_press_trampoline(void *userData) {
     return;
   }
 
-  lv_async_call(
+  lv_async_call_safe(
       [](void *ctx) {
         auto *screen = static_cast<RotaryListScreenBase *>(ctx);
         if (screen && screen->rotaryInputEnabled()) {

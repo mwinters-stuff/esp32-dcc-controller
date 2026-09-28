@@ -80,7 +80,7 @@ private:
       if (stream->recv_buffer == nullptr) {
         stream->recv_buffer = p;
       } else {
-        pbuf_chain(stream->recv_buffer, p); // Safely chain the new buffer
+        pbuf_cat(stream->recv_buffer, p); // Takes ownership of p (no extra ref)
       }
       uint8_t *data = (uint8_t *)p->payload;
       if (stream->awaiting_heartbeat && data[0] == '<') {
@@ -121,11 +121,10 @@ public:
       return -1; // No data
     }
     uint8_t byte = *static_cast<uint8_t *>(recv_buffer->payload);
-    pbuf_remove_header(recv_buffer, 1);
-    if (recv_buffer->len == 0) {
-      struct pbuf *next = recv_buffer->next;
-      pbuf_free(recv_buffer);
-      recv_buffer = next;
+    recv_buffer = pbuf_free_header(recv_buffer, 1);
+    // Reopen the receive window, otherwise the peer stalls once TCP_WND bytes are received.
+    if (pcb != nullptr) {
+      tcp_recved(pcb, 1);
     }
     UNLOCK_TCPIP_CORE();
     return byte;

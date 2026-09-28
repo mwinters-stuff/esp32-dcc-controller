@@ -1,29 +1,27 @@
 dependencies:
   DCCEXProtocol:
-    component_hash: 82f1209156a916ed4df2574753bab79065a951cb3442ef69f85142191a2307f6
     dependencies:
     - name: idf
       version: '>=5.5.1'
     source:
-      git: https://github.com/mwinters-stuff/DCCEXProtocol.git
-      path: .
-      type: git
+      path: /home/mathew/src/DCCEXProtocol
+      type: local
     targets:
     - esp32
     - esp32s2
     - esp32s3
     - esp32c3
-    version: fde383f08ec6db96f4e21ae688366d1b589d1c2b
+    version: 2.3.3
   LovyanGFX:
-    component_hash: 4b16f8e694fa4868f1312a4d593f5e4eab57e0693b050e1d08220ae8dad16520
+    component_hash: 3ce1a8b5adfd211ca81e1456d58d836fa9f631ff3803e126668a032a79d87ffe
     dependencies: []
     source:
       git: https://github.com/lovyan03/LovyanGFX.git
       path: .
       type: git
-    version: 6f6e9a052fc719ecb2b42640b0207215050d2560
+    version: 3f78b7058fca0fd1fc1ddb32f75a18262e01d440
   espressif/button:
-    component_hash: d0afa32f0e50d60bc0c6fc23f7eea98adc6b02cfe70b590bc52c23c506745287
+    component_hash: ad64de1d1b8aa139564810a8519b2f1ac275a560a512479ee94c1b6983469d4b
     dependencies:
     - name: espressif/cmake_utilities
       registry_url: https://components.espressif.com
@@ -35,7 +33,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 4.1.6
+    version: 4.2.0
   espressif/cmake_utilities:
     component_hash: 05165f30922b422b4b90c08845e6d449329b97370fbd06309803d8cb539d79e3
     dependencies:
@@ -47,7 +45,7 @@ dependencies:
       type: service
     version: 1.1.1
   espressif/mdns:
-    component_hash: 7c0fa01a1cd0e72a87ec1928c3b661c0a3a9034a6d3a69dcf4850db8c6f272db
+    component_hash: e81ca7a7f53ea34e78274df054da692c272e1315572876b237b1748e267c013b
     dependencies:
     - name: idf
       require: private
@@ -55,11 +53,11 @@ dependencies:
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 1.10.1
+    version: 1.11.3
   idf:
     source:
       type: idf
-    version: 5.5.4
+    version: 5.5.5
   lvgl/lvgl:
     component_hash: 184e532558c1c45fefed631f3e235423d22582aafb4630f3e8885c35281a49ae
     dependencies: []
@@ -74,6 +72,6 @@ direct_dependencies:
 - espressif/mdns
 - idf
 - lvgl/lvgl
-manifest_hash: b07e4c64a455937d02f3a8c876a52738c7c7b7adcc0d48b483acef8ad947f2d0
+manifest_hash: 820e45444b58ec66d9fc99615a10ed66c141d549a24ec86c5887ee6cdb97d9a0
 target: esp32s3
-version: 3.0.0
+version: 2.0.0

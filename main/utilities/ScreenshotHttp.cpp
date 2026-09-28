@@ -7,6 +7,8 @@
 
 #include <lvgl.h>
 
+#include "ui/lv_msg.h"
+
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
@@ -171,7 +173,7 @@ static esp_err_t screenshot_index_handler(httpd_req_t *req) {
 static esp_err_t screenshot_take_handler(httpd_req_t *req) {
   httpd_resp_set_type(req, "text/plain");
   httpd_resp_set_hdr(req, "Cache-Control", "no-store");
-  lv_async_call(queueScreenshotCapture, nullptr);
+  lv_async_call_safe(queueScreenshotCapture, nullptr);
   httpd_resp_sendstr(req, "Screenshot queued.");
   return ESP_OK;
 }

@@ -24,7 +24,7 @@ namespace {
 // thread.
 void async_send(uint32_t msg_id) {
   auto *id = new uint32_t(msg_id);
-  lv_async_call(
+  lv_async_call_safe(
       [](void *arg) {
         auto *id = static_cast<uint32_t *>(arg);
         lv_msg_send(*id, nullptr);
@@ -41,7 +41,7 @@ void async_send_turnout(uint32_t msg_id, const TurnoutActionData &data) {
     TurnoutActionData data;
   };
   auto *m = new Msg{msg_id, data};
-  lv_async_call(
+  lv_async_call_safe(
       [](void *arg) {
         auto *m = static_cast<Msg *>(arg);
         lv_msg_send(m->id, &m->data);
@@ -58,7 +58,7 @@ void async_send_turntable(uint32_t msg_id, const TurntableActionData &data) {
     TurntableActionData data;
   };
   auto *m = new Msg{msg_id, data};
-  lv_async_call(
+  lv_async_call_safe(
       [](void *arg) {
         auto *m = static_cast<Msg *>(arg);
         lv_msg_send(m->id, &m->data);
@@ -75,7 +75,7 @@ void async_send_loco(uint32_t msg_id, const LocoStatePayload &data) {
     LocoStatePayload data;
   };
   auto *m = new Msg{msg_id, data};
-  lv_async_call(
+  lv_async_call_safe(
       [](void *arg) {
         auto *m = static_cast<Msg *>(arg);
         lv_msg_send(m->id, &m->data);
@@ -91,7 +91,7 @@ void async_send_u8(uint32_t msg_id, uint8_t value) {
     uint8_t value;
   };
   auto *m = new Msg{msg_id, value};
-  lv_async_call(
+  lv_async_call_safe(
       [](void *arg) {
         auto *m = static_cast<Msg *>(arg);
         lv_msg_send(m->id, &m->value);

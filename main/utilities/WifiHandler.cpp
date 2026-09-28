@@ -14,8 +14,8 @@
 #include <esp_event.h>
 #include <esp_log.h>
 #include <esp_netif.h>
-#include <lvgl.h>
 #include <freertos/event_groups.h>
+#include <lvgl.h>
 #include <lwip/inet.h>
 #include <map>
 #include <mdns.h>
@@ -87,7 +87,7 @@ void WifiHandler::wifi_event_handler(void *arg, esp_event_base_t event_base, int
 
     if (self->manualConnectInProgress) {
       ESP_LOGI(TAG, "Manual connect in progress, skipping disconnect handling");
-      lv_async_call(
+      lv_async_call_safe(
           [](void *arg) {
             auto payload =
                 new utilities::ReshowScreenData{"Connection Failed", "Please check your password and try again."};
@@ -118,7 +118,7 @@ void WifiHandler::wifi_event_handler(void *arg, esp_event_base_t event_base, int
       ESP_LOGI(TAG, "Screenshot URL: http://%s:8080/screenshot_latest.ppm", ip.c_str());
     }
 
-    lv_async_call(
+    lv_async_call_safe(
         [](void *) {
           lv_msg_send(MSG_WIFI_CONNECTED, NULL);
         },
@@ -206,7 +206,7 @@ void WifiHandler::loadAndConnect() {
 
 // Called when no saved WiFi credentials exist; publishes MSG_WIFI_NOT_SAVED.
 void WifiHandler::noConnectionSaved() {
-  lv_async_call(
+  lv_async_call_safe(
       [](void *) {
         lv_msg_send(MSG_WIFI_NOT_SAVED, NULL);
       },
@@ -240,7 +240,7 @@ void WifiHandler::WifiConnectTask(void *pvParameter) {
   esp_err_t err = esp_wifi_connect();
   if (err != ESP_OK) {
     ESP_LOGE(TAG, "wifi connect failed: %s", esp_err_to_name(err));
-    lv_async_call(
+    lv_async_call_safe(
         [](void *arg) {
           WifiFailedPayload payload{WifiFailedSource::ConnectAttempt, false};
           lv_msg_send(MSG_WIFI_FAILED, &payload);
@@ -288,7 +288,7 @@ void WifiHandler::WifiConnectManualTask(void *pvParameter) {
   esp_err_t err = esp_wifi_connect();
   if (err != ESP_OK) {
     ESP_LOGE(TAG, "wifi connect failed: %s", esp_err_to_name(err));
-    lv_async_call(
+    lv_async_call_safe(
         [](void *arg) {
           auto payload =
               new utilities::ReshowScreenData{"Connection Failed", "Please check your password and try again."};
@@ -547,7 +547,7 @@ void WifiHandler::addWithrottleDeviceFromResult(mdns_result_t *r) {
         existing.port = dev.port;
         existing.hostname = dev.hostname;
         existing.txt = dev.txt;
-        lv_async_call(
+        lv_async_call_safe(
             [](void *) {
               lv_msg_send(MSG_MDNS_DEVICE_CHANGED, NULL);
             },
@@ -561,7 +561,7 @@ void WifiHandler::addWithrottleDeviceFromResult(mdns_result_t *r) {
   ESP_LOGI(TAG, "mDNS: adding new device (ip): %s", dev.ip.c_str());
   logMDNSResult(dev);
   withrottle_devices.push_back(std::move(dev));
-  lv_async_call(
+  lv_async_call_safe(
       [](void *) {
         lv_msg_send(MSG_MDNS_DEVICE_ADDED, NULL);
       },

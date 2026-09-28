@@ -424,9 +424,9 @@ void ConnectDCCScreen::connectToDCCDevice(const utilities::WithrottleDevice &dcc
     if (currentConnectionState == utilities::WifiControl::CONNECTED) {
       ESP_LOGI(TAG, "Successfully connected to DCC server at %s:%d", args->ip.c_str(), args->port);
 
-      // All LVGL calls must happen on the LVGL task — schedule via lv_async_call.
+      // All LVGL calls must happen on the LVGL task — schedule via lv_async_call_safe.
       // Ownership of args transfers to the callback; do NOT delete here.
-      lv_async_call(
+      lv_async_call_safe(
           [](void *cbArg) {
             auto *args = static_cast<ConnectTaskArgs *>(cbArg);
             lv_msg_send(MSG_DCC_CONNECTION_SUCCESS, NULL);
@@ -441,7 +441,7 @@ void ConnectDCCScreen::connectToDCCDevice(const utilities::WithrottleDevice &dcc
     } else {
       ESP_LOGI(TAG, "Failed to connect to DCC server at %s:%d", args->ip.c_str(), args->port);
 
-      lv_async_call(
+      lv_async_call_safe(
           [](void *cbArg) {
             auto *args = static_cast<ConnectTaskArgs *>(cbArg);
             lv_msg_send(MSG_DCC_CONNECTION_FAILED, NULL);

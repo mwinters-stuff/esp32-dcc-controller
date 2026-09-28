@@ -25,7 +25,7 @@ dependencies:
     # version: develop
     # version: "commit_hash"
   DCCEXProtocol:
-    # path: ../../DCCEXProtocol
-    git: https://github.com/mwinters-stuff/DCCEXProtocol.git
-    version: devel
+    path: ../../DCCEXProtocol
+    # git: https://github.com/mwinters-stuff/DCCEXProtocol.git
+    # version: devel
 

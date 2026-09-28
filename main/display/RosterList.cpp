@@ -44,6 +44,26 @@ int throttle_step_for_speed(int speed) {
   }
   return 5;
 }
+
+// Like lv_obj_scroll_to_view, but keeps the top of items taller than the viewport visible.
+void scroll_item_into_view(lv_obj_t *obj) {
+  lv_obj_t *parent = lv_obj_get_parent(obj);
+  if (!parent) {
+    return;
+  }
+  lv_obj_update_layout(parent);
+  const int32_t spaceTop = lv_obj_get_style_space_top(parent, LV_PART_MAIN);
+  const int32_t viewH = lv_obj_get_height(parent) - spaceTop - lv_obj_get_style_space_bottom(parent, LV_PART_MAIN);
+  if (lv_obj_get_height(obj) <= viewH) {
+    lv_obj_scroll_to_view(obj, LV_ANIM_OFF);
+    return;
+  }
+  lv_area_t parentCoords;
+  lv_area_t objCoords;
+  lv_obj_get_coords(parent, &parentCoords);
+  lv_obj_get_coords(obj, &objCoords);
+  lv_obj_scroll_by(parent, 0, parentCoords.y1 + spaceTop - objCoords.y1, LV_ANIM_OFF);
+}
 } // namespace
 
 namespace display {
@@ -58,6 +78,8 @@ void RosterListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen
   listItems.clear();
   focusedIndex = -1;
   expandedAddress = -1;
+  pendingSelectAddress_ = -1;
+  selectProcessQueued_ = false;
   locoPollCursor_ = 0;
 
   // Title
@@ -130,7 +152,7 @@ void RosterListScreen::refreshList() {
       auto listItem = std::make_shared<RosterListItem>(
           list_roster, listItems.size(), loco,
           [this](int address) {
-            selectAddress(address);
+            scheduleSelectAddress(address);
           },
           [this](int address, int speed, Direction direction) {
             requestThrottle(address, speed, direction);
@@ -187,6 +209,8 @@ void RosterListScreen::cleanUp() {
   listItems.clear();
   focusedIndex = -1;
   expandedAddress = -1;
+  pendingSelectAddress_ = -1;
+  selectProcessQueued_ = false;
   locoPollCursor_ = 0;
   lbl_title = nullptr;
   list_roster = nullptr;
@@ -203,6 +227,23 @@ void RosterListScreen::button_back_callback(lv_event_t *e) {
       cleanUp();
       screen->showScreen();
     }
+  }
+}
+
+void RosterListScreen::scheduleSelectAddress(int address) {
+  if (isCleanedUp) {
+    return;
+  }
+
+  pendingSelectAddress_ = address;
+  if (selectProcessQueued_) {
+    return;
+  }
+
+  selectProcessQueued_ = true;
+  if (lv_async_call_safe(&RosterListScreen::select_address_trampoline, this) != LV_RESULT_OK) {
+    selectProcessQueued_ = false;
+    selectAddress(address);
   }
 }
 
@@ -230,7 +271,7 @@ void RosterListScreen::updateExpandedState() {
     const bool expanded = expandedAddress >= 0 && item->getAddress() == expandedAddress;
     item->setExpanded(expanded);
     if (expanded) {
-      lv_obj_scroll_to_view(item->getLvObj(), LV_ANIM_OFF);
+      scroll_item_into_view(item->getLvObj());
     }
   }
 }
@@ -264,7 +305,7 @@ void RosterListScreen::updateFocusedState() {
     if (static_cast<int>(i) == focusedIndex) {
       lv_obj_add_state(obj, LV_STATE_FOCUSED);
       applyFocusOutline(obj, true);
-      lv_obj_scroll_to_view(obj, LV_ANIM_OFF);
+      scroll_item_into_view(obj);
     } else {
       lv_obj_clear_state(obj, LV_STATE_FOCUSED);
       applyFocusOutline(obj, false);
@@ -298,7 +339,26 @@ void RosterListScreen::rotaryActivateFocused() {
   if (isCleanedUp || focusedIndex < 0 || focusedIndex >= static_cast<int>(listItems.size())) {
     return;
   }
-  selectAddress(listItems[focusedIndex]->getAddress());
+  scheduleSelectAddress(listItems[focusedIndex]->getAddress());
+}
+
+void RosterListScreen::select_address_trampoline(void *userData) {
+  auto *self = static_cast<RosterListScreen *>(userData);
+  if (!self) {
+    return;
+  }
+
+  self->selectProcessQueued_ = false;
+  if (self->isCleanedUp) {
+    self->pendingSelectAddress_ = -1;
+    return;
+  }
+
+  const int address = self->pendingSelectAddress_;
+  self->pendingSelectAddress_ = -1;
+  if (address >= 0) {
+    self->selectAddress(address);
+  }
 }
 
 void RosterListScreen::applyLocoState(int address, int speed, Direction direction, int functionMap) {
@@ -599,7 +659,7 @@ void RosterListScreen::processPendingThrottleSteps() {
   requestThrottle(address, newSpeed, direction);
 
   if (pendingThrottleSteps_.load(std::memory_order_relaxed) != 0 && !throttleProcessQueued_.exchange(true)) {
-    if (lv_async_call(&RosterListScreen::throttle_process_trampoline, this) != LV_RESULT_OK) {
+    if (lv_async_call_safe(&RosterListScreen::throttle_process_trampoline, this) != LV_RESULT_OK) {
       throttleProcessQueued_.store(false, std::memory_order_relaxed);
       ESP_LOGW(TAG, "throttle process requeue failed");
     }

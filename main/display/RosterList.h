@@ -45,6 +45,7 @@ private:
   void moveFocus(int direction);
   void updateFocusedState();
   void updateExpandedState();
+  void scheduleSelectAddress(int address);
   void selectAddress(int address);
   void applyLocoState(int address, int speed, Direction direction, int functionMap);
   void requestThrottle(int address, int speed, Direction direction);
@@ -64,6 +65,7 @@ private:
   static void throttle_click_trampoline(void *userData);
   static void throttle_double_click_trampoline(void *userData);
   static void throttle_long_press_trampoline(void *userData);
+  static void select_address_trampoline(void *userData);
   static void throttle_process_trampoline(void *userData);
   static void throttle_event_task_trampoline(void *arg);
 
@@ -82,6 +84,8 @@ private:
   std::atomic<int> activeThrottleAddress_{-1};
   std::atomic<int32_t> pendingThrottleSteps_{0};
   std::atomic<bool> throttleProcessQueued_{false};
+  int pendingSelectAddress_ = -1;
+  bool selectProcessQueued_ = false;
   int64_t lastThrottleStepUs_ = 0;
   size_t locoPollCursor_ = 0;
 

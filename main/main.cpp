@@ -167,10 +167,18 @@ void maybe_start_dcc_reconnect() {
 
         if (state == utilities::WifiControl::CONNECTED) {
           ESP_LOGI("main", "DCC reconnect to %s:%u succeeded", args->ip.c_str(), static_cast<unsigned>(args->port));
-          lv_async_call([](void *) { lv_msg_send(MSG_DCC_CONNECTION_SUCCESS, NULL); }, nullptr);
+          lv_async_call_safe(
+              [](void *) {
+                lv_msg_send(MSG_DCC_CONNECTION_SUCCESS, NULL);
+              },
+              nullptr);
         } else {
           ESP_LOGW("main", "DCC reconnect to %s:%u failed", args->ip.c_str(), static_cast<unsigned>(args->port));
-          lv_async_call([](void *) { lv_msg_send(MSG_DCC_CONNECTION_FAILED, NULL); }, nullptr);
+          lv_async_call_safe(
+              [](void *) {
+                lv_msg_send(MSG_DCC_CONNECTION_FAILED, NULL);
+              },
+              nullptr);
         }
         delete args;
         vTaskDelete(nullptr);
@@ -293,7 +301,7 @@ void app_note_user_activity() {
     return;
   }
 
-  lv_async_call(
+  lv_async_call_safe(
       [](void *d) {
         auto *display = static_cast<lv_display_t *>(d);
         wake_display_if_sleeping(display);
@@ -420,7 +428,7 @@ void setup() {
           ESP_LOGI(TAG, "Skipping global WiFi failure popup (local handler exception)");
           return;
         }
-        lv_async_call(
+        lv_async_call_safe(
             [](void *) {
               display::showMessageBox("WiFi Failed", "WiFi connection was lost.", display::MessageBoxState::Error,
                                       return_to_main_screen, nullptr);
@@ -456,7 +464,11 @@ void setup() {
         reconnectDccInProgress.store(false);
         // WaitingScreen owns navigation to DCCMenu on success; release our ref
         // after LVGL has processed the current event dispatch round.
-        lv_async_call([](void *) { reconnectWaitScreen_.reset(); }, nullptr);
+        lv_async_call_safe(
+            [](void *) {
+              reconnectWaitScreen_.reset();
+            },
+            nullptr);
       },
       nullptr);
 
@@ -467,7 +479,11 @@ void setup() {
           reconnectDccAfterWake.store(false);
           // WaitingScreen handles the failure UI (error box → FirstScreen);
           // release our ref after LVGL has processed the event dispatch round.
-          lv_async_call([](void *) { reconnectWaitScreen_.reset(); }, nullptr);
+          lv_async_call_safe(
+              [](void *) {
+                reconnectWaitScreen_.reset();
+              },
+              nullptr);
         }
       },
       nullptr);
@@ -482,7 +498,7 @@ void setup() {
   lv_msg_subscribe(
       MSG_TAKE_SCREENSHOT,
       [](lv_msg_t *) {
-        lv_async_call(
+        lv_async_call_safe(
             [](void *) {
               if (!utilities::saveActiveScreenScreenshot()) {
                 ESP_LOGE(TAG, "Screenshot capture failed");

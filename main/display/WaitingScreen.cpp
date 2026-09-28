@@ -20,7 +20,7 @@ namespace {
 // Must be async so lv_obj_clean() runs after LVGL finishes the click dispatch,
 // otherwise it deletes the active event target and corrupts the new screen's heap.
 void return_to_main_screen(void *) {
-  lv_async_call(
+  lv_async_call_safe(
       [](void *) {
         display::FirstScreen::instance()->showScreen();
       },
