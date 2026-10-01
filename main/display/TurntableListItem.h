@@ -3,9 +3,7 @@
 #include "LvglWrapper.h"
 #include "images/CustomImages.h"
 #include <esp_log.h>
-#include <functional>
 #include <lvgl.h>
-#include <memory>
 #include <string>
 
 namespace display {
@@ -16,8 +14,8 @@ public:
       : turntableId(turntableId), name(std::move(name)) {
     parentObj = parent;
     this->index = index;
-    lvObj = lv_list_add_btn_mode(parent, getImage(), getDisplayName().c_str(), LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_add_flag(lvObj, LV_OBJ_FLAG_EVENT_BUBBLE);
+    lvObj = makeListItemButton(parent, getImage(), getDisplayName().c_str(), LV_LABEL_LONG_MODE_DOTS);
+    lv_obj_set_event_bubble(lvObj, true);
     lv_obj_set_flex_align(lvObj, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_set_height(lvObj, 48);
     lv_obj_set_style_margin_bottom(lvObj, 2, LV_PART_MAIN);
@@ -46,8 +44,8 @@ public:
       : turntableId(turntableId), indexId(indexId), name(std::move(name)) {
     parentObj = parent;
     this->index = index;
-    lvObj = lv_list_add_btn_mode(parent, getImage(), getDisplayName().c_str(), LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_add_flag(lvObj, LV_OBJ_FLAG_EVENT_BUBBLE);
+    lvObj = makeListItemButton(parent, getImage(), getDisplayName().c_str(), LV_LABEL_LONG_MODE_DOTS);
+    lv_obj_set_event_bubble(lvObj, true);
     lv_obj_set_flex_align(lvObj, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_set_height(lvObj, 48);
     lv_obj_set_style_margin_bottom(lvObj, 2, LV_PART_MAIN);

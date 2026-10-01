@@ -140,36 +140,50 @@ private:
     defineStyle("list.main").bgColor(palette_.background).borderWidth(2).padAll(6);
 
     defineStyle("wifi.item")
-      .bgColor(palette_.background)
-      .textFont(fonts_.medium);
+        .bgColor(palette_.background)
+        .textColor(palette_.text)
+        .borderWidth(0)
+        .borderSide(LV_BORDER_SIDE_NONE)
+        .shadowWidth(0)
+        .textFont(fonts_.medium);
 
     defineStyle("wifi.item.selected")
-      .bgColor(lv_color_hex(0x3399FF))
-      .bgOpacity(LV_OPA_50)
-      .textColor(lv_color_white())
-      .textFont(fonts_.medium);
+        .bgColor(lv_color_hex(0x3399FF))
+        .bgOpacity(LV_OPA_50)
+        .textColor(lv_color_white())
+        .shadowWidth(0)
+        .textFont(fonts_.medium);
 
-
-    defineStyle("wifi.item.bold").bgColor(palette_.background)
-      .textColor(palette_.primary)
-      .textFont(fonts_.medium);
-
+    defineStyle("wifi.item.bold")
+        .bgColor(palette_.background)
+        .textColor(palette_.primary)
+        .borderWidth(0)
+        .borderSide(LV_BORDER_SIDE_NONE)
+        .shadowWidth(0)
+        .textFont(fonts_.medium);
 
     defineStyle("list.item")
-      .bgColor(palette_.background)
-      .textFont(fonts_.medium);
+        .textColor(palette_.text)
+        .bgColor(palette_.background)
+        .borderWidth(0)
+        .borderSide(LV_BORDER_SIDE_NONE)
+        .shadowWidth(0)
+        .textFont(fonts_.medium);
 
     defineStyle("list.item.selected")
-      .bgColor(lv_color_hex(0x3399FF))
-      .bgOpacity(LV_OPA_50)
-      .textColor(lv_color_white())
-      .textFont(fonts_.medium);
-
+        .bgColor(lv_color_hex(0x3399FF))
+        .bgOpacity(LV_OPA_50)
+        .textColor(lv_color_white())
+        .shadowWidth(0)
+        .textFont(fonts_.medium);
 
     defineStyle("list.item.bold")
-      .bgColor(palette_.background)
-      .textColor(palette_.primary)
-      .textFont(fonts_.medium);
+        .bgColor(palette_.background)
+        .textColor(palette_.primary)
+        .borderWidth(0)
+        .borderSide(LV_BORDER_SIDE_NONE)
+        .shadowWidth(0)
+        .textFont(fonts_.medium);
   }
 
   std::string name_;

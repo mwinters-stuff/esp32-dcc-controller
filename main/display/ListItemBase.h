@@ -1,7 +1,7 @@
 #ifndef _LIST_ITEM_BASE_H
 #define _LIST_ITEM_BASE_H
 
-#include "Screen.h"
+#include <lvgl.h>
 #include <string>
 
 namespace display {
@@ -19,5 +19,5 @@ public:
   size_t index = 0;
 };
 
-};
+} // namespace display
 #endif // _LIST_ITEM_BASE_H

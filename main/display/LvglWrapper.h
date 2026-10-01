@@ -1,6 +1,5 @@
 #pragma once
 
-#include "ui/LvglTheme.h"
 #include <lvgl.h>
 #include <string>
 
@@ -26,7 +25,8 @@ lv_obj_t *makeButtonSymbol(lv_obj_t *parent, const std::string &symbol, const in
 lv_obj_t *makeKeyboard(lv_obj_t *parent);
 // lv_obj_t *makeTabView(lv_obj_t *parent, lv_align_t align, int x_ofs, int y_ofs, int width, int height);
 
-void lv_list_set_btn_text(lv_obj_t *btn, const char *text);
-void lv_list_set_btn_icon(lv_obj_t *btn, const lv_image_dsc_t *icon);
-lv_obj_t *lv_list_add_btn_mode(lv_obj_t *list, const void *icon, const char *txt, const lv_label_long_mode_t mode);
+void listItemSetText(lv_obj_t *btn, const char *text);
+void listItemSetIcon(lv_obj_t *btn, const lv_image_dsc_t *icon);
+const char *listItemGetText(lv_obj_t *btn);
+lv_obj_t *makeListItemButton(lv_obj_t *list, const void *icon, const char *txt, const lv_label_long_mode_t mode);
 } // namespace display

@@ -3,8 +3,9 @@
 #include "LvglWrapper.h"
 #include "definitions.h"
 
-#include <esp_log.h>
 #include <cstdio>
+#include <esp_log.h>
+#include "ui/lv_msg.h"
 
 namespace display {
 
@@ -35,7 +36,8 @@ void SettingsScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
   btn_sleep_disc_plus = makeButton(lvObj_, "+", 52, 44, LV_ALIGN_CENTER, 110, 45, "button.secondary");
   lbl_sleep_disc_value = makeLabel(lvObj_, "", LV_ALIGN_CENTER, 0, 45, "label.main", &lv_font_montserrat_22);
 
-  lbl_hint = makeLabel(lvObj_, "Sleep/disconnect must be greater than display off.", LV_ALIGN_CENTER, 0, 85, "label.muted");
+  lbl_hint =
+      makeLabel(lvObj_, "Sleep/disconnect must be greater than display off.", LV_ALIGN_CENTER, 0, 85, "label.muted");
   lv_obj_set_width(lbl_hint, lv_pct(90));
   lv_label_set_long_mode(lbl_hint, LV_LABEL_LONG_WRAP);
   lv_obj_set_style_text_align(lbl_hint, LV_TEXT_ALIGN_CENTER, 0);
@@ -44,9 +46,10 @@ void SettingsScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
   btn_back = makeButton(lvObj_, "Back", 200, 44, LV_ALIGN_BOTTOM_MID, 0, -10, "button.secondary");
 
   lbl_status = makeLabel(lvObj_, "", LV_ALIGN_BOTTOM_MID, 0, -110, "label.main");
-  lv_obj_add_flag(lbl_status, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_status, true);
 
-  lv_obj_add_event_cb(btn_display_off_minus, &SettingsScreen::event_display_off_minus_trampoline, LV_EVENT_CLICKED, this);
+  lv_obj_add_event_cb(btn_display_off_minus, &SettingsScreen::event_display_off_minus_trampoline, LV_EVENT_CLICKED,
+                      this);
   lv_obj_add_event_cb(btn_display_off_plus, &SettingsScreen::event_display_off_plus_trampoline, LV_EVENT_CLICKED, this);
   lv_obj_add_event_cb(btn_sleep_disc_minus, &SettingsScreen::event_sleep_disc_minus_trampoline, LV_EVENT_CLICKED, this);
   lv_obj_add_event_cb(btn_sleep_disc_plus, &SettingsScreen::event_sleep_disc_plus_trampoline, LV_EVENT_CLICKED, this);
@@ -235,7 +238,7 @@ void SettingsScreen::button_save_callback(lv_event_t *e) {
   if (err != ESP_OK) {
     if (lbl_status) {
       lv_label_set_text_fmt(lbl_status, "Save failed: %s", esp_err_to_name(err));
-      lv_obj_clear_flag(lbl_status, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(lbl_status, false);
     }
     return;
   }

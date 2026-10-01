@@ -2,7 +2,6 @@
 
 #include "../main/LGFX_ILI9488_S3.hpp"
 #include <LovyanGFX.hpp>
-#include <atomic>
 #include <lvgl.h>
 
 class DisplayManager {

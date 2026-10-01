@@ -164,7 +164,7 @@ void TurntableListScreen::button_listitem_click_event_callback(lv_event_t *e) {
     }
 
     // void * event_data = lv_event_get_user_data(e);
-    ESP_LOGI(TAG, "Moving To: %s", lv_list_get_btn_text(list_Turntables, target));
+    ESP_LOGI(TAG, "Moving To: %s", listItemGetText(target));
 
     activateItem(target);
   }

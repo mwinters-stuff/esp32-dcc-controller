@@ -1,6 +1,7 @@
 #include "RotaryListScreenBase.h"
 #include "utilities/RotaryEncoder.h"
 #include <lvgl.h>
+#include "ui/lv_msg.h"
 
 namespace display {
 

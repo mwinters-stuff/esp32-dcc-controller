@@ -1,7 +1,7 @@
 #pragma once
 #include "RotaryListScreenBase.h"
 #include <memory>
-
+#include "ui/lv_msg.h"
 #include "ListItemBase.h"
 #include "TurntableListItem.h"
 

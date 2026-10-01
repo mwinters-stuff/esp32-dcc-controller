@@ -5,8 +5,8 @@ firmware image (no OS/host build); there is no unit test suite for `main/` — v
 
 ## Build
 
-Requires ESP-IDF v5.5.5 activated in the shell: `source /home/mathew/.espressif/tools/activate_idf_v5.5.5.sh`
-(`~/.espressif/v5.5.5/esp-idf/export.sh` fails — its python_env is missing).
+Requires ESP-IDF v6.1.0 activated in the shell: `source /home/mathew/.espressif/tools/activate_idf_v6.1.0.sh`
+(`~/.espressif/v6.1.0/esp-idf/export.sh` fails — its python_env is missing).
 
 ```bash
 idf.py set-target esp32s3   # only needed once / after a clean

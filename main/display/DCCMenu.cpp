@@ -48,7 +48,7 @@ void DCCMenu::ensureStatusHideTimer() {
         if (!self || self->isCleanedUp || !self->lbl_status || !lv_obj_is_valid(self->lbl_status)) {
           return;
         }
-        lv_obj_add_flag(self->lbl_status, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(self->lbl_status, true);
       },
       STATUS_HIDE_DELAY_MS, this);
 }
@@ -67,7 +67,7 @@ void DCCMenu::setStatusText(const char *text) {
 
   lastStatusText = newText;
   lv_label_set_text(lbl_status, text);
-  lv_obj_clear_flag(lbl_status, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_status, false);
 
   ensureStatusHideTimer();
   if (statusHideTimer) {
@@ -249,7 +249,6 @@ void DCCMenu::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   auto wifiControl = utilities::WifiControl::instance();
   auto dccProtocol = wifiControl->dccProtocol();
   dccProtocol->requestServerVersion();
-
 
   ESP_LOGI(TAG, "DCCMenu UI created");
 }

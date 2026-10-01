@@ -16,6 +16,8 @@
 #include <nvs_flash.h>
 #include <regex.h>
 #include <string>
+#include "utilities/WifiHandler.h"
+#include "ui/lv_msg.h"
 
 namespace display {
 
@@ -28,7 +30,7 @@ void WifiListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
 
   // Full-screen container
   lv_obj_set_size(lvObj_, lv_display_get_horizontal_resolution(NULL), lv_display_get_vertical_resolution(NULL));
-  lv_obj_clear_flag(lvObj_, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(lvObj_, false);
 
   // Title label at top
   lbl_title = makeLabel(lvObj_, "WiFi List", LV_ALIGN_TOP_MID, 0, 8, "label.title");
@@ -112,7 +114,7 @@ void WifiListScreen::scanWifiTask() {
           auto *self = static_cast<WifiListScreen *>(data);
           if (self->isCleanedUp)
             return;
-          lv_obj_add_flag(self->spinner, LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(self->spinner, true);
         },
         this);
     return;
@@ -137,7 +139,7 @@ void WifiListScreen::scanWifiTask() {
         auto *self = ctx->first;
         auto *records = ctx->second;
         self->populateList(*records);
-        lv_obj_add_flag(self->spinner, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(self->spinner, true);
         self->enableButtons();
         delete records;
         delete ctx;
@@ -241,7 +243,7 @@ void WifiListScreen::button_listitem_click_event_callback(lv_event_t *e) {
     }
 
     // void * event_data = lv_event_get_user_data(e);
-    ESP_LOGI("WIFI_LIST_SCREEN", "Clicked: %s", lv_list_get_btn_text(list_view, target));
+    ESP_LOGI("WIFI_LIST_SCREEN", "Clicked: %s", listItemGetText(target));
 
     if (currentButton == target) {
       currentButton = NULL;
@@ -253,11 +255,11 @@ void WifiListScreen::button_listitem_click_event_callback(lv_event_t *e) {
     for (i = 0; i < lv_obj_get_child_cnt(parent); i++) {
       lv_obj_t *child = lv_obj_get_child(parent, i);
       if (child == currentButton) {
-        ESP_LOGI("WIFI_LIST_SCREEN", "Setting CHECKED state on %s", lv_list_get_btn_text(list_view, child));
+        ESP_LOGI("WIFI_LIST_SCREEN", "Setting CHECKED state on %s", listItemGetText(child));
         lv_obj_add_state(child, LV_STATE_CHECKED);
         lv_obj_clear_state(btn_connect, LV_STATE_DISABLED);
       } else {
-        ESP_LOGI("WIFI_LIST_SCREEN", "Clearing CHECKED state on %s", lv_list_get_btn_text(list_view, child));
+        ESP_LOGI("WIFI_LIST_SCREEN", "Clearing CHECKED state on %s", listItemGetText(child));
         lv_obj_clear_state(child, LV_STATE_CHECKED);
       }
     }

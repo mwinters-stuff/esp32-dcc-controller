@@ -13,7 +13,6 @@
 #include "definitions.h"
 
 namespace display {
-using namespace ui;
 
 namespace {
 // Deferred navigation: called from the messagebox OK button's event handler.
@@ -46,7 +45,7 @@ void WaitingScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   lv_obj_set_style_outline_width(label_container, 0, 0);
   lv_obj_set_style_pad_all(label_container, 0, 0);
   lv_obj_set_style_pad_gap(label_container, 10, 0);
-  lv_obj_clear_flag(label_container, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(label_container, false);
   lv_obj_set_flex_flow(label_container, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(label_container, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_size(label_container, lv_pct(90), LV_SIZE_CONTENT);

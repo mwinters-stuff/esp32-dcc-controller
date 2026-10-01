@@ -1,10 +1,8 @@
 #pragma once
-#include "LvglWrapper.h"
 #include <DCCEXLoco.h>
 #include <esp_log.h>
 #include <functional>
 #include <lvgl.h>
-#include <memory>
 #include <string>
 #include <unordered_map>
 
@@ -46,7 +44,7 @@ public:
     lv_obj_set_style_pad_right(lvObj, 8, LV_PART_MAIN);
     lv_obj_set_flex_flow(lvObj, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(lvObj, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_add_flag(lvObj, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(lvObj, true);
     lv_obj_add_event_cb(lvObj, &RosterListItem::event_row_click_trampoline, LV_EVENT_CLICKED, this);
 
     headerRow_ = lv_obj_create(lvObj);
@@ -163,14 +161,14 @@ public:
   void setExpanded(bool expanded) {
     expanded_ = expanded;
     if (expanded_) {
-      lv_obj_clear_flag(expandedPanel_, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(expandedPanel_, false);
       // Lazy-load function buttons on first expansion
       if (!functionsBuilt_ && loco_) {
         buildFunctionButtons_(loco_);
         functionsBuilt_ = true;
       }
     } else {
-      lv_obj_add_flag(expandedPanel_, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(expandedPanel_, true);
     }
   }
 
@@ -257,7 +255,7 @@ private:
       }
 
       lv_obj_t *btn = lv_btn_create(functionsContainer_);
-      lv_obj_add_flag(btn, LV_OBJ_FLAG_CHECKABLE);
+      lv_obj_set_checkable(btn, true);
       lv_obj_add_event_cb(btn, &RosterListItem::event_function_trampoline, LV_EVENT_CLICKED, this);
 
       char btnLabel[64];

@@ -1,8 +1,9 @@
 #pragma once
 #include "RotaryListScreenBase.h"
 #include <memory>
-
+#include <lvgl.h>
 #include "DCCConnectListItem.h"
+#include "ui/lv_msg.h"
 
 namespace display {
 class WaitingScreen;

@@ -1,12 +1,9 @@
 #pragma once
-#include "ui/LvglTheme.h"
-#include "ui/lv_msg.h"
 #include <LovyanGFX.hpp>
 #include <esp_err.h>
 #include <esp_log.h>
 #include <lvgl.h>
 #include <memory>
-#include <string>
 
 namespace display {
 

@@ -1,6 +1,7 @@
 #pragma once
 #include "RotaryListScreenBase.h"
 #include <memory>
+#include "ui/lv_msg.h"
 
 #include "TurnoutListItem.h"
 

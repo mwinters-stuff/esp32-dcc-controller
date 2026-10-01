@@ -4,6 +4,7 @@
 #include <lvgl.h>
 #include <memory>
 #include <string>
+#include "ui/lv_msg.h"
 
 namespace display {
 

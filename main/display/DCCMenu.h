@@ -3,6 +3,7 @@
 #include "RotaryListScreenBase.h"
 #include <DCCEXProtocol.h>
 #include <memory>
+#include "ui/lv_msg.h"
 
 namespace display {
 

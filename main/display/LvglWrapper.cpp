@@ -7,7 +7,7 @@
  * All functions must be called from the LVGL task.
  */
 #include "LvglWrapper.h"
-
+#include "ui/LvglTheme.h"
 namespace display {
 
 static const char *TAG = "LVGL_WRAPPER";
@@ -77,11 +77,11 @@ lv_obj_t *makeButton(lv_obj_t *parent, const char *text, int32_t width, int32_t 
   return btn;
 }
 
-// Creates a scrollable list widget positioned at (x, y) with the given
-// dimensions and optional style name.
+// Creates a scrollable flex-column list positioned at (x, y).
 lv_obj_t *makeListView(lv_obj_t *parent, int32_t x, int32_t y, int32_t width, int32_t height,
                        const std::string &styleName) {
-  lv_obj_t *list = lv_list_create(parent);
+  lv_obj_t *list = lv_obj_create(parent);
+  lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
   lv_obj_align(list, LV_ALIGN_TOP_LEFT, x, y);
   lv_obj_set_size(list, width, height);
   setStyle(list, styleName);
@@ -91,8 +91,8 @@ lv_obj_t *makeListView(lv_obj_t *parent, int32_t x, int32_t y, int32_t width, in
   return list;
 }
 
-// Updates the text label of a list button created via lv_list_add_btn.
-void lv_list_set_btn_text(lv_obj_t *btn, const char *text) {
+// Updates the text label of a list item button.
+void listItemSetText(lv_obj_t *btn, const char *text) {
 
   uint32_t i;
   for (i = 0; i < lv_obj_get_child_cnt(btn); i++) {
@@ -104,7 +104,7 @@ void lv_list_set_btn_text(lv_obj_t *btn, const char *text) {
 }
 
 // Replaces the icon image on a list button.
-void lv_list_set_btn_icon(lv_obj_t *btn, const lv_image_dsc_t *icon) {
+void listItemSetIcon(lv_obj_t *btn, const lv_image_dsc_t *icon) {
 
   uint32_t i;
   for (i = 0; i < lv_obj_get_child_cnt(btn); i++) {
@@ -115,12 +115,20 @@ void lv_list_set_btn_icon(lv_obj_t *btn, const lv_image_dsc_t *icon) {
   }
 }
 
-// Adds a button row to a list with a leading icon and label, overriding the
-// default label long-mode so text does not wrap or scroll unexpectedly.
-lv_obj_t *lv_list_add_btn_mode(lv_obj_t *list, const void *icon, const char *txt, const lv_label_long_mode_t mode) {
+const char *listItemGetText(lv_obj_t *btn) {
+  for (uint32_t i = 0; i < lv_obj_get_child_cnt(btn); ++i) {
+    lv_obj_t *child = lv_obj_get_child(btn, i);
+    if (lv_obj_check_type(child, &lv_label_class)) {
+      return lv_label_get_text(child);
+    }
+  }
+  return "";
+}
 
-  lv_obj_t *obj = lv_obj_class_create_obj(&lv_list_button_class, list);
-  lv_obj_class_init_obj(obj);
+// Adds a button row with a leading icon and label.
+lv_obj_t *makeListItemButton(lv_obj_t *list, const void *icon, const char *txt, const lv_label_long_mode_t mode) {
+
+  lv_obj_t *obj = lv_button_create(list);
   lv_obj_set_size(obj, LV_PCT(100), LV_SIZE_CONTENT);
   lv_obj_set_flex_flow(obj, LV_FLEX_FLOW_ROW);
 
@@ -147,7 +155,7 @@ lv_obj_t *makeSpinner(lv_obj_t *parent, int32_t x, int32_t y, int32_t size, uint
   lv_spinner_set_anim_params(spinner, speed, 60);
   lv_obj_set_size(spinner, size, size);
   lv_obj_align(spinner, LV_ALIGN_CENTER, x, y);
-  lv_obj_clear_flag(spinner, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(spinner, false);
   return spinner;
 }
 
@@ -174,7 +182,7 @@ lv_obj_t *makeVerticalLayout(lv_obj_t *parent, int32_t width, int32_t height) {
   lv_obj_set_style_outline_width(layout, 0, 0);
   lv_obj_set_style_pad_all(layout, 0, 0);
   lv_obj_set_style_pad_gap(layout, 4, 0);
-  lv_obj_clear_flag(layout, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(layout, false);
 
   return layout;
 }
@@ -203,7 +211,7 @@ lv_obj_t *makeHorizontalLayout(lv_obj_t *parent, int32_t width, int32_t height) 
   lv_obj_set_style_outline_width(layout, 0, 0);
   lv_obj_set_style_pad_all(layout, 0, 0);
   lv_obj_set_style_pad_gap(layout, 4, 0);
-  lv_obj_clear_flag(layout, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(layout, false);
 
   return layout;
 }
@@ -236,7 +244,7 @@ lv_obj_t *makeButtonSymbol(lv_obj_t *parent, const std::string &symbol, const in
   lv_obj_center(eye_lbl);
 
   if (checkable) {
-    lv_obj_add_flag(btn, LV_OBJ_FLAG_CHECKABLE);
+    lv_obj_set_checkable(btn, true);
   }
   return btn;
 }
@@ -244,7 +252,7 @@ lv_obj_t *makeButtonSymbol(lv_obj_t *parent, const std::string &symbol, const in
 // Creates a full-width LVGL keyboard widget attached to parent.
 lv_obj_t *makeKeyboard(lv_obj_t *parent) {
   lv_obj_t *keyboard = lv_keyboard_create(parent);
-  lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(keyboard, true);
   lv_obj_set_size(keyboard, lv_display_get_horizontal_resolution(NULL), lv_display_get_vertical_resolution(NULL) / 3);
   lv_obj_align(keyboard, LV_ALIGN_BOTTOM_MID, 0, 0);
   return keyboard;

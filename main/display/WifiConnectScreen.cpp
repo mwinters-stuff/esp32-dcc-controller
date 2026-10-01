@@ -27,7 +27,7 @@ void WifiConnectScreen::wifi_connected_callback(lv_msg_t *msg) {
   if (isCleanedUp)
     return;
   lv_label_set_text(lbl_status, "Connected!");
-  lv_obj_clear_flag(lbl_spinner, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_spinner, false);
 
   // Close after short delay
   lv_timer_create(
@@ -93,15 +93,15 @@ void WifiConnectScreen::reshowScreen(const std::string &status, const std::strin
 
   if (!subtitle.empty()) {
     lv_label_set_text(lbl_status2, subtitle.c_str());
-    lv_obj_clear_flag(lbl_status2, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(lbl_status2, false);
   } else {
-    lv_obj_add_flag(lbl_status2, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(lbl_status2, true);
   }
 
   lv_label_set_text(lbl_status, status.c_str());
-  lv_obj_clear_flag(lbl_status, LV_OBJ_FLAG_HIDDEN);
-  lv_obj_add_flag(lbl_spinner, LV_OBJ_FLAG_HIDDEN);
-  lv_obj_clear_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_status, false);
+  lv_obj_set_hidden(lbl_spinner, true);
+  lv_obj_set_hidden(kb_keyboard, false);
 }
 
 // Called when MSG_WIFI_CONNECTION_FAILED fires. Shows the error message and
@@ -115,8 +115,8 @@ void WifiConnectScreen::wifi_failed_callback(lv_msg_t *msg) {
     return;
 
   lv_label_set_text(lbl_status, "Connection Failed");
-  lv_obj_add_flag(lbl_spinner, LV_OBJ_FLAG_HIDDEN);
-  lv_obj_clear_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_spinner, true);
+  lv_obj_set_hidden(kb_keyboard, false);
 }
 
 // Releases widget pointers and removes message subscriptions.
@@ -190,19 +190,19 @@ void WifiConnectScreen::createScreen() {
 
   lv_obj_add_event_cb(kb_keyboard, &WifiConnectScreen::event_keyboard_trampoline, LV_EVENT_ALL, this);
 
-  lv_obj_clear_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(kb_keyboard, false);
   lv_keyboard_set_textarea(kb_keyboard, ta_password);
 
   lbl_status = makeLabel(vert_container, "", LV_ALIGN_TOP_MID, 0, 100, "label.main", &lv_font_montserrat_20);
-  lv_obj_add_flag(lbl_status, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_status, true);
 
   lbl_status2 = makeLabel(vert_container, "", LV_ALIGN_TOP_MID, 0, 130, "label.main", &lv_font_montserrat_16);
   lv_label_set_long_mode(lbl_status2, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(lbl_status2, lv_pct(100));
-  lv_obj_add_flag(lbl_status2, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_status2, true);
 
   lbl_spinner = makeSpinner(lv_screen_active(), 0, 0, 40, 1000);
-  lv_obj_add_flag(lbl_spinner, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(lbl_spinner, true);
 }
 
 // Toggles password visibility between plain text and masked mode.
@@ -232,7 +232,7 @@ void WifiConnectScreen::event_keyboard_callback(lv_event_t *e) {
 
   if (code == LV_EVENT_READY) {
     // OK / Enter pressed
-    lv_obj_add_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(kb_keyboard, true);
 
     if (isPasswordVisible()) {
       // If password is currently visible, hide it before connecting
@@ -242,10 +242,10 @@ void WifiConnectScreen::event_keyboard_callback(lv_event_t *e) {
     }
 
     lv_label_set_text(lbl_status, "Connecting...");
-    lv_obj_add_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(lbl_status, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(lbl_spinner, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(lbl_status2, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(kb_keyboard, true);
+    lv_obj_set_hidden(lbl_status, false);
+    lv_obj_set_hidden(lbl_spinner, false);
+    lv_obj_set_hidden(lbl_status2, true);
 
     auto password = std::string(lv_textarea_get_text(ta_password));
 
@@ -253,7 +253,7 @@ void WifiConnectScreen::event_keyboard_callback(lv_event_t *e) {
     utilities::WifiHandler::instance()->create_wifi_connect_task(ssid.c_str(), password.c_str(), true);
   } else if (code == LV_EVENT_CANCEL) {
     // Close button pressed (×)
-    lv_obj_add_flag(kb_keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(kb_keyboard, true);
 
     auto *ctx = new std::pair<WifiConnectScreen *, std::weak_ptr<Screen>>(this, parentScreen_);
     lv_async_call_safe(

@@ -11,8 +11,6 @@
 #include "DisplayManager.h"
 #include "LvglWrapper.h"
 #include "definitions.h"
-#include <array>
-#include <cmath>
 #include <esp_log.h>
 #include <esp_system.h>
 #include <lvgl.h>

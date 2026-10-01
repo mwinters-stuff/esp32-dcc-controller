@@ -84,6 +84,13 @@ public:
     return *this;
   }
 
+  LvglStyle &borderSide(lv_border_side_t side) {
+    border_side_ = side;
+    has_border_side_ = true;
+    lv_style_set_border_side(&style_, side);
+    return *this;
+  }
+
   LvglStyle &radius(int32_t rad) {
     radius_ = rad;
     has_radius_ = true;
@@ -137,6 +144,8 @@ private:
       borderColor(other.border_color_);
     if (other.has_border_width_)
       borderWidth(other.border_width_);
+    if (other.has_border_side_)
+      borderSide(other.border_side_);
     if (other.has_radius_)
       radius(other.radius_);
     if (other.has_pad_all_)
@@ -157,6 +166,7 @@ private:
   lv_color_t shadow_color_;
   const lv_font_t *font_ = nullptr;
   int32_t border_width_ = 0;
+  lv_border_side_t border_side_ = LV_BORDER_SIDE_FULL;
   int32_t radius_ = 0;
   int32_t pad_all_ = 0;
   int32_t shadow_width_ = 0;
@@ -168,6 +178,7 @@ private:
   bool has_shadow_color_ = false;
   bool has_font_ = false;
   bool has_border_width_ = false;
+  bool has_border_side_ = false;
   bool has_radius_ = false;
   bool has_pad_all_ = false;
   bool has_shadow_width_ = false;

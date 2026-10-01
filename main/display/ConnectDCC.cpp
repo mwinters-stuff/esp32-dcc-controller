@@ -8,7 +8,6 @@
  */
 #include "ConnectDCC.h"
 #include "DCCMenu.h"
-#include "FirstScreen.h"
 #include "LvglWrapper.h"
 #include "MessageBox.h"
 #include "WaitingScreen.h"
@@ -272,9 +271,9 @@ void ConnectDCCScreen::refreshMdnsList() {
 
   if (spinner) {
     if (detectedListItems.empty()) {
-      lv_obj_clear_flag(spinner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(spinner, false);
     } else {
-      lv_obj_add_flag(spinner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(spinner, true);
     }
   }
 
@@ -631,7 +630,7 @@ void ConnectDCCScreen::button_listitem_click_event_callback(lv_event_t *e) {
     }
 
     // void * event_data = lv_event_get_user_data(e);
-    ESP_LOGI(TAG, "Clicked: %s", lv_list_get_btn_text(list_auto, target));
+    ESP_LOGI(TAG, "Clicked: %s", listItemGetText(target));
 
     if (currentButton == target) {
       currentButton = NULL;
@@ -643,11 +642,11 @@ void ConnectDCCScreen::button_listitem_click_event_callback(lv_event_t *e) {
     for (i = 0; i < lv_obj_get_child_cnt(parent); i++) {
       lv_obj_t *child = lv_obj_get_child(parent, i);
       if (child == currentButton) {
-        ESP_LOGI(TAG, "Setting CHECKED state on %s", lv_list_get_btn_text(list_auto, child));
+        ESP_LOGI(TAG, "Setting CHECKED state on %s", listItemGetText(child));
         lv_obj_add_state(child, LV_STATE_CHECKED);
         lv_obj_clear_state(btn_connect, LV_STATE_DISABLED);
       } else {
-        ESP_LOGI(TAG, "Clearing CHECKED state on %s", lv_list_get_btn_text(list_auto, child));
+        ESP_LOGI(TAG, "Clearing CHECKED state on %s", listItemGetText(child));
         lv_obj_clear_state(child, LV_STATE_CHECKED);
       }
     }

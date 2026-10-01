@@ -1,21 +1,11 @@
 #include "Screen.h"
 #include "ui/lv_msg.h"
-// #include "ui/LvglButton.h"
-// #include "ui/LvglButtonSymbol.h"
-// #include "ui/LvglHorizontalLayout.h"
-// #include "ui/LvglKeyboard.h"
-// #include "ui/LvglLabel.h"
-// #include "ui/LvglSpinner.h"
-// #include "ui/LvglTextArea.h"
-// #include "ui/LvglVerticalLayout.h"
-#include "utilities/WifiHandler.h"
 #include <esp_log.h>
 #include <esp_wifi.h>
 #include <lvgl.h>
 #include <string>
 
 namespace display {
-using namespace ui;
 
 class WifiConnectScreen : public Screen, public std::enable_shared_from_this<WifiConnectScreen> {
   bool isCleanedUp = false;

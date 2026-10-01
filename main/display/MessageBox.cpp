@@ -133,7 +133,7 @@ void buildMessageBox(const char *title, const char *message, MessageBoxState sta
   lv_obj_set_size(overlay, LV_PCT(100), LV_PCT(100));
   lv_obj_set_style_bg_color(overlay, lv_color_black(), 0);
   lv_obj_set_style_bg_opa(overlay, LV_OPA_50, 0);
-  lv_obj_add_flag(overlay, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_clickable(overlay, true);
 
   lv_obj_add_event_cb(overlay, overlay_delete_callback, LV_EVENT_DELETE, ctx);
 
@@ -146,7 +146,7 @@ void buildMessageBox(const char *title, const char *message, MessageBoxState sta
   lv_obj_set_style_border_color(panel, lv_palette_lighten(LV_PALETTE_GREY, 1), 0);
   lv_obj_set_style_pad_all(panel, kPanelPad, 0);
   lv_obj_set_style_pad_gap(panel, kPanelGap, 0);
-  lv_obj_clear_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(panel, false);
   lv_obj_set_flex_flow(panel, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(panel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_min_height(panel, kPanelMinHeight, 0);
@@ -181,7 +181,7 @@ void buildMessageBox(const char *title, const char *message, MessageBoxState sta
   lv_obj_set_style_outline_width(buttonRow, 0, 0);
   lv_obj_set_style_pad_all(buttonRow, 0, 0);
   lv_obj_set_style_pad_gap(buttonRow, kButtonRowGap, 0);
-  lv_obj_clear_flag(buttonRow, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollable(buttonRow, false);
   lv_obj_set_flex_flow(buttonRow, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(buttonRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 

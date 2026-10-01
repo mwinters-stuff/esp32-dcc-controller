@@ -17,15 +17,15 @@ dependencies:
     version: "^4.1.6"
     
   # lvgl/lvgl: ~8.4.0
-  lvgl/lvgl: ^9.5.0
+  lvgl/lvgl: ^9.6.0
   LovyanGFX:
     git: https://github.com/lovyan03/LovyanGFX.git
     # Optional: Specify a tag or commit
-    version: "1.2.26"
+    version: "1.2.30"
     # version: develop
     # version: "commit_hash"
   DCCEXProtocol:
-    path: ../../DCCEXProtocol
-    # git: https://github.com/mwinters-stuff/DCCEXProtocol.git
-    # version: devel
+    # path: ../../DCCEXProtocol
+    git: https://github.com/mwinters-stuff/DCCEXProtocol.git
+    version: devel
 

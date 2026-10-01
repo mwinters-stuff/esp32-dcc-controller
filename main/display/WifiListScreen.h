@@ -2,13 +2,12 @@
 #include "WifiListItem.h"
 #include <esp_wifi.h>
 #include <memory>
-#include <utility>
 #include <vector>
 
 #include "RotaryListScreenBase.h"
 
 namespace display {
-using namespace ui;
+
 
 class WifiListScreen : public RotaryListScreenBase, public std::enable_shared_from_this<WifiListScreen> {
 public:

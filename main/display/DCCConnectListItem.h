@@ -1,10 +1,7 @@
 #pragma once
 #include "LvglWrapper.h"
-#include "ui/LvglStyle.h"
-#include "ui/LvglTheme.h"
 #include "utilities/WifiHandler.h"
 #include <esp_log.h>
-#include <functional>
 #include <lvgl.h>
 #include <memory>
 #include <string>
@@ -18,10 +15,10 @@ public:
   DCCConnectListItem(lv_obj_t *parent, size_t index, utilities::WithrottleDevice device, bool isSaved = false)
       : device_(device) {
     const char *icon = isSaved ? LV_SYMBOL_SAVE : LV_SYMBOL_WIFI;
-    lvObj = lv_list_add_btn_mode(parent, icon,
-                                 (device.instance + " (" + device.ip + ":" + std::to_string(device.port) + ")").c_str(),
-                                 LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_add_flag(lvObj, LV_OBJ_FLAG_EVENT_BUBBLE);
+    lvObj = makeListItemButton(parent, icon,
+                               (device.instance + " (" + device.ip + ":" + std::to_string(device.port) + ")").c_str(),
+                               LV_LABEL_LONG_MODE_DOTS);
+    lv_obj_set_event_bubble(lvObj, true);
     setStylePart(lvObj, "wifi.item", LV_PART_MAIN);
     setStylePart(lvObj, "wifi.item.selected", LV_STATE_CHECKED);
   }
@@ -48,7 +45,7 @@ public:
 
     // Update displayed text
     std::string itemText = getText();
-    lv_list_set_btn_text(lvObj, itemText.c_str());
+    listItemSetText(lvObj, itemText.c_str());
   }
 
   std::string getText() const {

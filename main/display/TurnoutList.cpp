@@ -7,13 +7,9 @@
  * rotary-encoder navigation with focus outlines.
  */
 #include "TurnoutList.h"
-#include "DCCMenu.h"
-#include "FirstScreen.h"
 #include "LvglWrapper.h"
-#include "WaitingScreen.h"
 #include "connection/wifi_control.h"
 #include "definitions.h"
-#include "utilities/WifiHandler.h"
 #include <memory>
 #include <vector>
 
@@ -148,7 +144,7 @@ void TurnoutListScreen::button_listitem_click_event_callback(lv_event_t *e) {
     }
 
     // void * event_data = lv_event_get_user_data(e);
-    ESP_LOGI(TAG, "Toggling: %s", lv_list_get_btn_text(list_turnouts, target));
+    ESP_LOGI(TAG, "Toggling: %s", listItemGetText(target));
 
     auto item = getItem(target);
     if (item) {

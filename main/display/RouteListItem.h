@@ -1,7 +1,6 @@
 #pragma once
 #include "LvglWrapper.h"
 #include <lvgl.h>
-#include <memory>
 #include <string>
 
 namespace display {
@@ -13,8 +12,8 @@ public:
 
   RouteListItem(lv_obj_t *parent, size_t index, int routeId, std::string name, char type)
       : parentObj(parent), index(index), routeId(routeId), name(std::move(name)), type(type) {
-    lvObj = lv_list_add_btn_mode(parent, getIcon(), getDisplayName().c_str(), LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_add_flag(lvObj, LV_OBJ_FLAG_EVENT_BUBBLE);
+    lvObj = makeListItemButton(parent, getIcon(), getDisplayName().c_str(), LV_LABEL_LONG_MODE_DOTS);
+    lv_obj_set_event_bubble(lvObj, true);
     lv_obj_set_flex_align(lvObj, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
     lv_obj_set_height(lvObj, 48);
     lv_obj_set_style_margin_bottom(lvObj, 2, LV_PART_MAIN);
