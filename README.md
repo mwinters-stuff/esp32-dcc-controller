@@ -84,6 +84,9 @@ Rotary encoder is enabled in this project `sdkconfig` and currently set to:
 
 Rotary defaults/options are configured via `main/Kconfig.projbuild` and `idf.py menuconfig`.
 
+On the roster screen, clicking the second (throttle) encoder brakes a moving locomotive by setting its speed to zero;
+when stopped, clicking switches its direction.
+
 ## Wiring Diagram
 
 ![Static wiring diagram](docs/wiring-diagram.png)

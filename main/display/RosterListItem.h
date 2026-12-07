@@ -92,7 +92,7 @@ public:
     makeFlatContainer_(controlsRow1_);
     lv_obj_set_width(controlsRow1_, lv_pct(100));
     lv_obj_set_height(controlsRow1_, LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(controlsRow1_, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_flow(controlsRow1_, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_column(controlsRow1_, 6, LV_PART_MAIN);
 
     btnReverse_ = lv_btn_create(controlsRow1_);
@@ -101,14 +101,20 @@ public:
     lv_label_set_text(lblReverse, LV_SYMBOL_LEFT);
 
     btnBrake_ = lv_btn_create(controlsRow1_);
+    lv_obj_set_flex_grow(btnBrake_, 1);
     lv_obj_add_event_cb(btnBrake_, &RosterListItem::event_brake_trampoline, LV_EVENT_CLICKED, this);
     lv_obj_t *lblBrake = lv_label_create(btnBrake_);
     lv_label_set_text(lblBrake, "Brake");
+    lv_obj_set_width(lblBrake, lv_pct(100));
+    lv_obj_set_style_text_align(lblBrake, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
 
     btnStop_ = lv_btn_create(controlsRow1_);
+    lv_obj_set_flex_grow(btnStop_, 1);
     lv_obj_add_event_cb(btnStop_, &RosterListItem::event_stop_trampoline, LV_EVENT_CLICKED, this);
     lv_obj_t *lblStop = lv_label_create(btnStop_);
     lv_label_set_text(lblStop, "Stop");
+    lv_obj_set_width(lblStop, lv_pct(100));
+    lv_obj_set_style_text_align(lblStop, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
 
     btnForward_ = lv_btn_create(controlsRow1_);
     lv_obj_add_event_cb(btnForward_, &RosterListItem::event_forward_trampoline, LV_EVENT_CLICKED, this);
@@ -141,7 +147,7 @@ public:
     makeFlatContainer_(functionsContainer_);
     lv_obj_set_width(functionsContainer_, lv_pct(100));
     lv_obj_set_height(functionsContainer_, LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(functionsContainer_, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_flow(functionsContainer_, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_column(functionsContainer_, 6, LV_PART_MAIN);
     lv_obj_set_style_pad_row(functionsContainer_, 2, LV_PART_MAIN);
 
@@ -255,11 +261,19 @@ private:
       }
 
       lv_obj_t *btn = lv_btn_create(functionsContainer_);
+      lv_obj_set_width(btn, lv_pct(100));
       lv_obj_set_checkable(btn, true);
       lv_obj_add_event_cb(btn, &RosterListItem::event_function_trampoline, LV_EVENT_CLICKED, this);
 
       char btnLabel[64];
-      std::snprintf(btnLabel, sizeof(btnLabel), "F%d %s", fn, functionName);
+      std::snprintf(btnLabel, sizeof(btnLabel), "F%d", fn);
+
+      int functionNameStart = 0;
+      if (strncmp(functionName, btnLabel, 2) == 0) {
+        functionNameStart = 2;
+      }
+
+      std::snprintf(btnLabel, sizeof(btnLabel), "F%d %s", fn, &functionName[functionNameStart]);
       lv_obj_t *lbl = lv_label_create(btn);
       lv_label_set_text(lbl, btnLabel);
 

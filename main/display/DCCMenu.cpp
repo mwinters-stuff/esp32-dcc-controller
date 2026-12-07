@@ -116,31 +116,36 @@ void DCCMenu::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   lbl_title = makeLabel(lvObj_, dccname.c_str(), LV_ALIGN_TOP_MID, 0, 10, "label.title", &lv_font_montserrat_30);
 
   // "Roster" button
-  btn_roster = makeButton(lvObj_, "Roster", 200, 48, LV_ALIGN_CENTER, 0, -120, "button.primary");
+  btn_roster =
+      makeButton(lvObj_, "Roster", 200, 48, LV_ALIGN_CENTER, 0, -120, "button.primary", &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_roster, &DCCMenu::event_roster_trampoline, LV_EVENT_CLICKED, this);
   // "Turnouts" button
 
-  btn_turnouts = makeButton(lvObj_, "Turnouts", 200, 48, LV_ALIGN_CENTER, 0, -60, "button.primary");
+  btn_turnouts =
+      makeButton(lvObj_, "Turnouts", 200, 48, LV_ALIGN_CENTER, 0, -60, "button.primary", &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_turnouts, &DCCMenu::event_turnouts_trampoline, LV_EVENT_CLICKED, this);
 
   // "Routes" button
-  btn_routes = makeButton(lvObj_, "Routes", 200, 48, LV_ALIGN_CENTER, 0, 0, "button.primary");
+  btn_routes = makeButton(lvObj_, "Routes", 200, 48, LV_ALIGN_CENTER, 0, 0, "button.primary", &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_routes, &DCCMenu::event_routes_trampoline, LV_EVENT_CLICKED, this);
 
   // "Turntables" button
-  btn_turntables = makeButton(lvObj_, "Turntables", 200, 48, LV_ALIGN_CENTER, 0, 60, "button.primary");
+  btn_turntables =
+      makeButton(lvObj_, "Turntables", 200, 48, LV_ALIGN_CENTER, 0, 60, "button.primary", &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_turntables, &DCCMenu::event_turntables_trampoline, LV_EVENT_CLICKED, this);
 
   // Icon-only refresh button
-  btn_refresh = makeButton(lvObj_, LV_SYMBOL_REFRESH, 48, 48, LV_ALIGN_CENTER, -30, 120, "button.secondary");
+  btn_refresh = makeButton(lvObj_, LV_SYMBOL_REFRESH, 48, 48, LV_ALIGN_CENTER, -30, 120, "button.secondary",
+                           &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_refresh, &DCCMenu::event_refresh_trampoline, LV_EVENT_CLICKED, this);
 
   // Icon-only track power toggle button
-  btn_track_power = makeButton(lvObj_, LV_SYMBOL_POWER, 48, 48, LV_ALIGN_CENTER, 30, 120, "button.secondary");
+  btn_track_power =
+      makeButton(lvObj_, LV_SYMBOL_POWER, 48, 48, LV_ALIGN_CENTER, 30, 120, "button.secondary", &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_track_power, &DCCMenu::event_track_power_trampoline, LV_EVENT_CLICKED, this);
 
   // "Close" button
-  btn_close = makeButton(lvObj_, "Close", 200, 48, LV_ALIGN_CENTER, 0, 180, "button.secondary");
+  btn_close = makeButton(lvObj_, "Close", 200, 48, LV_ALIGN_CENTER, 0, 180, "button.secondary", &lv_font_montserrat_24);
   lv_obj_add_event_cb(btn_close, &DCCMenu::event_back_trampoline, LV_EVENT_CLICKED, this);
 
   disableButtons();
@@ -210,9 +215,9 @@ void DCCMenu::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
           return;
 
         if (self->trackPowerState == PowerOn) {
-          lv_obj_set_style_text_color(self->btn_track_power, lv_color_hex(0x2E7D32), LV_PART_MAIN);
+          lv_obj_set_style_text_color(self->btn_track_power, lv_color_hex(0x00f000), LV_PART_MAIN);
         } else if (self->trackPowerState == PowerOff) {
-          lv_obj_set_style_text_color(self->btn_track_power, lv_color_hex(0xC62828), LV_PART_MAIN);
+          lv_obj_set_style_text_color(self->btn_track_power, lv_color_hex(0xff0000), LV_PART_MAIN);
         } else {
           lv_obj_set_style_text_color(self->btn_track_power, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
         }

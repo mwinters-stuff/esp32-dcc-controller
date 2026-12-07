@@ -103,14 +103,28 @@ private:
         .bgColor(palette_.primary)
         .textColor(lv_color_white())
         .radius(metrics_.radius)
-        .padAll(metrics_.padding);
+        .padAll(metrics_.padding)
+        .textFont(fonts_.large);
 
-    defineStyle("button.pressed").bgColor(lv_palette_darken(LV_PALETTE_BLUE, 2)).textColor(lv_color_white());
+    defineStyle("button.pressed")
+        .bgColor(lv_palette_darken(LV_PALETTE_BLUE, 2))
+        .textColor(lv_color_white())
+        .textFont(fonts_.large);
 
-    defineStyle("button.disabled").bgColor(palette_.surface).textColor(lv_palette_lighten(LV_PALETTE_GREY, 2));
-    defineStyle("button.secondary").bgColor(palette_.secondary).textColor(lv_color_white());
+    defineStyle("button.disabled")
+        .bgColor(palette_.surface)
+        .textColor(lv_palette_lighten(LV_PALETTE_GREY, 2))
+        .textFont(fonts_.large);
 
-    defineStyle("button.primary").bgColor(palette_.primary).textColor(lv_color_white());
+    defineStyle("button.secondary")
+        .bgColor(palette_.secondary)
+        .textColor(lv_color_white())
+        .textFont(fonts_.large);
+
+    defineStyle("button.primary")
+        .bgColor(palette_.primary)
+        .textColor(lv_color_white())
+        .textFont(fonts_.large);
 
     // ---- LABEL ----
     defineStyle("label.main").textColor(palette_.text).textFont(fonts_.medium);

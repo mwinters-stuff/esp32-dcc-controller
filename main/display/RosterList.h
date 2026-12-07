@@ -51,6 +51,7 @@ private:
   void applyLocoState(int address, int speed, Direction direction, int functionMap);
   void requestThrottle(int address, int speed, Direction direction);
   void requestStop(int address);
+  void handleThrottleClick(int address);
   void requestFunction(int address, int function, bool on);
   int activeAddressForThrottle() const;
   void updateActiveThrottleAddress();

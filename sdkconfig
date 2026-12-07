@@ -1,6 +1,6 @@
 #
 # Automatically generated file. DO NOT EDIT.
-# Espressif IoT Development Framework (ESP-IDF) 6.1.0 Project Configuration
+# Espressif IoT Development Framework (ESP-IDF) 6.1.1 Project Configuration
 #
 # default:
 CONFIG_SOC_ADC_SUPPORTED=y
@@ -627,7 +627,7 @@ CONFIG_IDF_TARGET_ARCH="xtensa"
 # default:
 CONFIG_IDF_TARGET="esp32s3"
 # default:
-CONFIG_IDF_INIT_VERSION="6.1.0"
+CONFIG_IDF_INIT_VERSION="6.1.1"
 # default:
 CONFIG_IDF_TARGET_ESP32S3=y
 # default:
@@ -1114,6 +1114,8 @@ CONFIG_SPI_SLAVE_ISR_IN_IRAM=y
 # ESP-Driver:UHCI Configurations
 #
 # CONFIG_UHCI_ISR_HANDLER_IN_IRAM is not set
+# default:
+# CONFIG_UHCI_RECV_FUNC_IN_IRAM is not set
 # CONFIG_UHCI_ISR_CACHE_SAFE is not set
 # CONFIG_UHCI_ENABLE_DEBUG_LOG is not set
 # end of ESP-Driver:UHCI Configurations
@@ -2431,6 +2433,14 @@ CONFIG_MBEDTLS_HARDWARE_MPI=y
 # CONFIG_MBEDTLS_LARGE_KEY_SOFTWARE_MPI is not set
 CONFIG_MBEDTLS_MPI_USE_INTERRUPT=y
 CONFIG_MBEDTLS_MPI_INTERRUPT_LEVEL=0
+
+#
+# Security hardening
+#
+# default:
+# CONFIG_MBEDTLS_CONSTANT_TIME_PRIME_GEN is not set
+# end of Security hardening
+
 CONFIG_MBEDTLS_HARDWARE_AES=y
 # default:
 # CONFIG_MBEDTLS_AES_SOFT_FALLBACK is not set
@@ -2675,6 +2685,8 @@ CONFIG_CU_DIAGNOSTICS_COLOR_ALWAYS=y
 # CONFIG_CU_DIAGNOSTICS_COLOR_AUTO is not set
 # CONFIG_CU_GCC_LTO_ENABLE is not set
 # CONFIG_CU_GCC_STRING_1BYTE_ALIGN is not set
+# default:
+# CONFIG_CU_OTA_PAD_HTTPS is not set
 # end of CMake Utilities
 
 #

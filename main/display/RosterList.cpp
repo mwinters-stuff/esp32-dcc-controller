@@ -399,6 +399,17 @@ void RosterListScreen::requestStop(int address) {
   }
 }
 
+void RosterListScreen::handleThrottleClick(int address) {
+  auto *loco = Loco::getByAddress(address);
+  const int speed = loco ? loco->getSpeed() : 0;
+  const Direction direction = loco ? loco->getDirection() : Forward;
+  if (speed > 0) {
+    requestThrottle(address, 0, direction);
+  } else {
+    requestThrottle(address, speed, direction == Forward ? Reverse : Forward);
+  }
+}
+
 void RosterListScreen::requestFunction(int address, int function, bool on) {
   auto wifiControl = utilities::WifiControl::instance();
   if (!wifiControl->setLocoFunction(address, function, on)) {
@@ -588,11 +599,7 @@ void RosterListScreen::throttleEventTask() {
     }
 
     if (ev.type == ThrottleEventClick || ev.type == ThrottleEventDoubleClick) {
-      auto *loco = Loco::getByAddress(address);
-      const int speed = loco ? loco->getSpeed() : 0;
-      const Direction direction = loco ? loco->getDirection() : Forward;
-      const Direction toggledDirection = direction == Forward ? Reverse : Forward;
-      requestThrottle(address, speed, toggledDirection);
+      handleThrottleClick(address);
       continue;
     }
 
@@ -676,13 +683,7 @@ void RosterListScreen::handleThrottleEncoderClick() {
     return;
   }
 
-  auto *loco = Loco::getByAddress(address);
-  const int speed = loco ? loco->getSpeed() : 0;
-  const Direction direction = loco ? loco->getDirection() : Forward;
-  const Direction toggledDirection = direction == Forward ? Reverse : Forward;
-  ESP_LOGI(TAG, "handleThrottleEncoderClick address=%d speed=%d direction=%d toggled=%d", address, speed,
-           static_cast<int>(direction), static_cast<int>(toggledDirection));
-  requestThrottle(address, speed, toggledDirection);
+  handleThrottleClick(address);
 }
 
 void RosterListScreen::handleThrottleEncoderLongPress() {
