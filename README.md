@@ -1,5 +1,7 @@
 # ESP32-S3 DCC Controller
 
+[![Build and test](https://github.com/mwinters-stuff/esp32-dcc-controller/actions/workflows/build.yml/badge.svg)](https://github.com/mwinters-stuff/esp32-dcc-controller/actions/workflows/build.yml)
+
 Touchscreen DCC-EX Throttle controller running on ESP32-S3 with LVGL UI.
 
 ## Where Connections And Devices Are In Source
