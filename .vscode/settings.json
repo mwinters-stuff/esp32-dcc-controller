@@ -14,10 +14,9 @@
   "editor.detectIndentation": false,
   "editor.formatOnSave": true,
   "idf.currentSetup": "/home/mathew/.espressif/v6.1.1/esp-idf",
-  "clangd.path": "/home/mathew/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin/clangd",
+  "clangd.path": "/home/mathew/.espressif/tools/esp-clang/esp-20.1.1_20250829/esp-clang/bin/clangd",
   "clangd.arguments": [
     "--background-index",
-    "--query-driver=**",
-    "--compile-commands-dir=/home/mathew/src/esp32-dcc-controller/build"
+    "--query-driver=**"
   ]
 }

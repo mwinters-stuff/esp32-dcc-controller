@@ -182,6 +182,31 @@ Notes:
 4. Run `ESP-IDF: Flash your project`.
 5. Run `ESP-IDF: Monitor your device`.
 
+## Host-side tests
+
+The host tests compile production power-settings, TCP stream, DCC delegate,
+and message-bus code with NVS, networking, protocol, FreeRTOS, and LVGL fakes.
+They use GoogleTest and GoogleMock and need CMake and a C++17 compiler, but no
+ESP-IDF installation or device.
+CMake downloads a pinned GoogleTest release the first time it configures the
+host tests, so an internet connection is needed initially:
+
+```bash
+cmake -S tests/host -B build/host-tests
+cmake --build build/host-tests
+ctest --test-dir build/host-tests --output-on-failure
+```
+
+The configure step also generates the compilation database used by clangd in
+VS Code. Reconfigure after changing the host-test dependencies or build setup.
+The ESP-IDF Unity test app uses its own build's compilation database.
+
+The fakes do not validate actual NVS, lwIP, DCCEXProtocol, FreeRTOS, LVGL, or
+hardware behavior.
+For on-device Unity tests, see `test_apps/power_settings/README.md`.
+GitHub Actions runs the host tests, then builds the Unity test app and the
+controller firmware using ESP-IDF 6.1.1. It does not run tests on a device.
+
 ## Turntable Note
 
 If you are using a DCC turntable, you currently need these upstream pull requests until they are merged, if that happens:

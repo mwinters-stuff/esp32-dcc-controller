@@ -1,0 +1,42 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure host tests
+        run: cmake -S tests/host -B build/host-tests
+
+      - name: Build host tests
+        run: cmake --build build/host-tests --parallel 2
+
+      - name: Run host tests
+        run: ctest --test-dir build/host-tests --output-on-failure --no-tests=error
+
+      - name: Build on-device Unity test app
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/project" \
+            -w /project/test_apps/power_settings \
+            -e IDF_GIT_SAFE_DIR=/project \
+            espressif/idf:v6.1.1 idf.py build
+
+      - name: Build controller firmware
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/project" \
+            -w /project \
+            -e IDF_GIT_SAFE_DIR=/project \
+            espressif/idf:v6.1.1 idf.py build

@@ -1,4 +1,4 @@
-#include "unity.h"
+#include "unity.h" // IWYU pragma: keep
 
 extern "C" void power_settings_test_link_anchor(void);
 
