@@ -80,13 +80,15 @@ void ok_button_callback(lv_event_t *e) {
   auto *ctx = static_cast<MessageBoxContext *>(lv_event_get_user_data(e));
   lv_obj_t *btn = lv_event_get_target_obj(e);
   lv_obj_t *overlay = overlay_from_button(btn);
+  auto onOk = ctx ? ctx->onOk : nullptr;
+  void *userData = ctx ? ctx->onOkUserData : nullptr;
 
-  if (ctx != nullptr && ctx->onOk != nullptr) {
-    ctx->onOk(ctx->onOkUserData);
+  if (overlay != nullptr) {
+    lv_obj_del_async(overlay);
   }
 
-  if (overlay != nullptr && lv_obj_is_valid(overlay)) {
-    lv_obj_del_async(overlay);
+  if (onOk != nullptr) {
+    onOk(userData);
   }
 }
 
@@ -97,13 +99,15 @@ void cancel_button_callback(lv_event_t *e) {
   auto *ctx = static_cast<MessageBoxContext *>(lv_event_get_user_data(e));
   lv_obj_t *btn = lv_event_get_target_obj(e);
   lv_obj_t *overlay = overlay_from_button(btn);
+  auto onCancel = ctx ? ctx->onCancel : nullptr;
+  void *userData = ctx ? ctx->onCancelUserData : nullptr;
 
-  if (ctx != nullptr && ctx->onCancel != nullptr) {
-    ctx->onCancel(ctx->onCancelUserData);
+  if (overlay != nullptr) {
+    lv_obj_del_async(overlay);
   }
 
-  if (overlay != nullptr && lv_obj_is_valid(overlay)) {
-    lv_obj_del_async(overlay);
+  if (onCancel != nullptr) {
+    onCancel(userData);
   }
 }
 

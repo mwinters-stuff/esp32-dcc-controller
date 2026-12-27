@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "RotaryListScreenBase.h"
 #include <memory>
 #include "ui/lv_msg.h"

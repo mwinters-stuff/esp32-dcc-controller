@@ -1,11 +1,12 @@
 {
   "C_Cpp.intelliSenseEngine": "disabled",
   "idf.openOcdConfigs": [
-    "board/esp32s3-builtin.cfg"
+    "board/esp32p4-builtin.cfg"
   ],
   "idf.port": "/dev/ttyACM0",
   "idf.customExtraVars": {
-    "IDF_TARGET": "esp32s3"
+    "IDF_TARGET": "esp32p4",
+    "OPENOCD_USB_ADAPTER_LOCATION": "5-1.4.1"
   },
   "idf.flashType": "JTAG",
   "files.autoSave": "afterDelay",
@@ -14,9 +15,10 @@
   "editor.detectIndentation": false,
   "editor.formatOnSave": true,
   "idf.currentSetup": "/home/mathew/.espressif/v6.1.1/esp-idf",
-  "clangd.path": "/home/mathew/.espressif/tools/esp-clang/esp-20.1.1_20250829/esp-clang/bin/clangd",
+  "clangd.path": "/home/mathew/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
   "clangd.arguments": [
     "--background-index",
-    "--query-driver=**"
+    "--query-driver=**",
+    "--compile-commands-dir=/home/mathew/src/esp32-dcc-controller/build"
   ]
 }

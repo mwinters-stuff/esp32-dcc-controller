@@ -3,29 +3,17 @@ dependencies:
   ## Required IDF version
   idf:
     version: '>=5.5.4,<6.2.0'
-  # espressif/esp_wifi_remote:
-  #   version: ">=0.10,<1.0"
-  #   rules:
-  #     - if: "target in [esp32p4, esp32h2]"
-  # espressif/esp_hosted:
-  #   version: "~2"
-  #   rules:
-  #     - if: "target in [esp32p4, esp32h2]"
+  espressif/esp_wifi_remote:
+    version: ">=0.10,<2.0"
+  espressif/esp_hosted:
+    version: "~2.12.0"
   espressif/mdns:
     version: "^1.9.0"
   espressif/button:
     version: "^4.1.6"
     
-  # lvgl/lvgl: ~8.4.0
   lvgl/lvgl: ^9.6.0
-  LovyanGFX:
-    git: https://github.com/lovyan03/LovyanGFX.git
-    # Optional: Specify a tag or commit
-    version: "1.3.1"
-    # version: develop
-    # version: "commit_hash"
   DCCEXProtocol:
-    # path: ../../DCCEXProtocol
     git: https://github.com/mwinters-stuff/DCCEXProtocol.git
-    version: devel
+    version: 38266b4362c6dd724933b69a801169cdc60937cb
 

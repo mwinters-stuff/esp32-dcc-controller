@@ -1,8 +1,35 @@
-# ESP32-S3 DCC Controller
+# ESP32 DCC Controller
 
 [![Build and test](https://github.com/mwinters-stuff/esp32-dcc-controller/actions/workflows/build.yml/badge.svg)](https://github.com/mwinters-stuff/esp32-dcc-controller/actions/workflows/build.yml)
 
-Touchscreen DCC-EX Throttle controller running on ESP32-S3 with LVGL UI.
+Touchscreen DCC-EX throttle controller for ESP32-P4 using ESP-IDF and LVGL.
+
+## Guition JC4880P443C_I_W, ESP32-P4 revision 3
+
+The P4 build supports the 480x800 MIPI-DSI display, GT911 capacitive touch and
+ESP32-C6 hosted Wi-Fi. Touch calibration is not needed. The hosted component is
+pinned to the 2.12 series used by the board's existing C6 firmware; changing
+the C6 firmware may require changing that dependency.
+
+With ESP-IDF 6.1.1 activated:
+
+```bash
+idf.py build
+idf.py -p <PORT> flash monitor
+```
+
+Check the connected serial port first (for example, `ls /dev/ttyACM* /dev/ttyUSB*`).
+Flashing replaces the P4 firmware and partition table; it does not flash the C6.
+Exit the monitor with `Ctrl+]`. Only the ESP32-P4 target is supported; an
+ESP32-S3 build is rejected.
+
+Rotary encoders are disabled by default. Choose unused pins before enabling
+them: GPIO 5 and 7 are used by the display/touch, and GPIO 14-19 are used by
+hosted Wi-Fi.
+
+When the display sleeps, its backlight turns off and Wi-Fi/DCC disconnect after
+the configured timeout. The P4 remains awake because the MIPI-DSI panel
+continues scanning its framebuffer from PSRAM; light sleep is not used.
 
 ## Where Connections And Devices Are In Source
 
@@ -61,128 +88,16 @@ Use this map to find where network connections, discovered devices, and hardware
 
 - `main/definitions.h`
 	- LVGL message IDs (`MSG_WIFI_*`, `MSG_DCC_*`).
-	- NVS namespaces/keys for calibration, Wi-Fi credentials, and saved DCC host/port.
+	- NVS namespaces/keys for Wi-Fi credentials and saved DCC host/port.
 
-## Hardware Connections (Current Project Defaults)
+## Hardware Connections
 
-Display and touch pins are defined in `main/LGFX_ILI9488_S3.hpp`:
-
-| Device | Signal | ESP32-S3 GPIO |
-|---|---|---|
-| ILI9488 LCD | SCLK | 12 |
-| ILI9488 LCD | MOSI | 11 |
-| ILI9488 LCD / XPT2046 touch | MISO | 13 |
-| ILI9488 LCD | DC | 8 |
-| ILI9488 LCD | CS | 10 |
-| ILI9488 LCD | RST | 16 |
-| LCD backlight (PWM) | BL | 4 |
-| XPT2046 touch | CS | 9 |
-
-Rotary encoder is enabled in this project `sdkconfig` and currently set to:
-
-- A: GPIO 5
-- B: GPIO 6
-- SW: GPIO 7
-
-Rotary defaults/options are configured via `main/Kconfig.projbuild` and `idf.py menuconfig`.
+The P4 display and GT911 touch configuration is in `main/display/P4Display.cpp`.
+Rotary options are configured via `main/Kconfig.projbuild` and `idf.py menuconfig`;
+select unused GPIOs before enabling the encoders.
 
 On the roster screen, clicking the second (throttle) encoder brakes a moving locomotive by setting its speed to zero;
 when stopped, clicking switches its direction.
-
-## Wiring Diagram
-
-![Static wiring diagram](docs/wiring-diagram.png)
-
-Diagram source: `docs/wiring-diagram.dot` (regenerate with `dot -Tpng docs/wiring-diagram.dot -o docs/wiring-diagram.png`).
-
-```mermaid
-flowchart LR
-	ESP[ESP32-S3]
-	LCD[ILI9488 LCD]
-	TOUCH[XPT2046 Touch]
-	ENC[Rotary Encoder]
-
-	ESP -->|GPIO12 SCLK| LCD
-	ESP -->|GPIO11 MOSI| LCD
-	ESP -->|GPIO13 MISO| LCD
-	ESP -->|GPIO8 DC| LCD
-	ESP -->|GPIO10 CS| LCD
-	ESP -->|GPIO16 RST| LCD
-	ESP -->|GPIO4 BL PWM| LCD
-
-	ESP -->|GPIO12 SCLK| TOUCH
-	ESP -->|GPIO11 MOSI| TOUCH
-	ESP -->|GPIO13 MISO| TOUCH
-	ESP -->|GPIO9 T_CS| TOUCH
-
-	ESP -->|GPIO5 A| ENC
-	ESP -->|GPIO6 B| ENC
-	ESP -->|GPIO7 SW| ENC
-```
-
-Pin source files:
-
-- `main/LGFX_ILI9488_S3.hpp` (LCD + touch)
-- `sdkconfig` (current rotary encoder GPIO values)
-
-## Hardware Photos
-
-### Front View
-
-![Front view of assembled controller](docs/dcc-front.png)
-
-This photo shows the assembled setup with:
-
-- 3.5 inch SPI TFT display module
-- ESP32-S3 development board
-- Rotary encoder module with `CLK`, `DT`, `SW`, `+`, and `-` pins
-
-### Back View
-
-![Back view of TFT module](docs/dcc-back.png)
-
-The rear silkscreen on the display board confirms these interface labels:
-
-- Touch: `T_IRQ`, `T_DO`, `T_DIN`, `T_CS`, `T_CLK`
-- TFT / SPI: `SDO(MISO)`, `LED`, `SCK`, `SDI(MOSI)`, `DC/RS`, `RESET`, `CS`, `GND`, `VCC`
-- SD card header: `SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS`
-
-These photos are useful as the as-built hardware reference, while the pin table above remains the software pin mapping taken from the current source tree.
-
-## How To Program (Flash) The ESP32-S3
-
-This project uses ESP-IDF and targets `esp32s3`.
-
-### Prerequisites
-
-- ESP-IDF v6.1.0 or better installed.
-- USB connected ESP32-S3 board.
-- Serial permissions (Linux user in `dialout` group, if required).
-
-### CLI Method (idf.py)
-
-From project root:
-
-```bash
-cd /home/mathew/src/esp32-dcc-controller
-source /home/mathew/.esp/v6.1.0/esp-idf/export.sh
-idf.py set-target esp32s3
-idf.py build
-idf.py -p /dev/ttyUSB0 flash monitor
-```
-
-Notes:
-
-- Replace `/dev/ttyUSB0` with your board port (for example `/dev/ttyACM0`).
-- Exit monitor with `Ctrl+]`.
-
-### VS Code ESP-IDF Extension Method
-
-1. Open this folder in VS Code.
-2. Select the ESP-IDF target: `esp32s3`.
-3. Run `ESP-IDF: Build your project`.
-4. Run `ESP-IDF: Flash your project`.
-5. Run `ESP-IDF: Monitor your device`.
 
 ## Host-side tests
 
@@ -223,7 +138,7 @@ will not work.
 
 - `sdkconfig` - active build configuration.
 - `partitions.csv` - partition layout.
-- `main/idf_component.yml` - external dependencies (LVGL, LovyanGFX, DCCEXProtocol, mdns, button).
+- `main/idf_component.yml` - external dependencies (LVGL, DCCEXProtocol, hosted Wi-Fi, mdns, button).
 
 
 # Screenshot

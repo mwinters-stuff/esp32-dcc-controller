@@ -1,4 +1,6 @@
 .cache/
 managed_components/
 build/
+build-p4/
+dependencies.lock.esp32p4
 sdkconfig.old

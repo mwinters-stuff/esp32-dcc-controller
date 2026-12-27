@@ -1,10 +1,8 @@
-#include "LGFX_ILI9488_S3.hpp"
 #include "connection/wifi_control.h"
 #include "definitions.h"
 #include "display/DCCMenu.h"
 #include "display/DisplayManager.h"
 #include "display/FirstScreen.h"
-#include "display/ManualCalibration.h"
 #include "display/MessageBox.h"
 #include "display/WaitingScreen.h"
 #include "ui/LvglTheme.h"
@@ -14,7 +12,6 @@
 #include "utilities/WifiHandler.h"
 #include <atomic>
 #include <esp_log.h>
-#include <esp_sleep.h>
 #include <esp_timer.h>
 #include <esp_wifi.h>
 #include <lvgl.h>
@@ -27,7 +24,11 @@ static const char *TAG = "main";
 
 namespace {
 
-void return_to_main_screen(void *) { display::FirstScreen::instance()->showScreen(); }
+void return_to_main_screen(void *) {
+  if (lv_async_call_safe([](void *) { display::FirstScreen::instance()->showScreen(); }, nullptr) != LV_RESULT_OK) {
+    ESP_LOGE(TAG, "Failed to schedule return to main screen");
+  }
+}
 
 } // namespace
 
@@ -271,29 +272,9 @@ void apply_sleep_disconnect_if_needed() {
 }
 
 void idle_for_power_saving() {
-  if (!displaySleeping.load()) {
-    vTaskDelay(pdMS_TO_TICKS(ACTIVE_LOOP_DELAY_MS));
-    return;
-  }
-
-  // Keep links alive until sleep/disconnect timeout is reached.
-  if (!networkSleepDisconnectApplied.load() && utilities::WifiHandler::instance()->isConnected()) {
-    vTaskDelay(pdMS_TO_TICKS(SLEEP_LOOP_DELAY_MS));
-    return;
-  }
-
-  const esp_err_t wakeCfgErr = esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(SLEEP_LOOP_DELAY_MS) * 1000ULL);
-  if (wakeCfgErr != ESP_OK) {
-    ESP_LOGE(TAG, "Failed to configure light sleep wake timer: %s", esp_err_to_name(wakeCfgErr));
-    vTaskDelay(pdMS_TO_TICKS(SLEEP_LOOP_DELAY_MS));
-    return;
-  }
-
-  const esp_err_t sleepErr = esp_light_sleep_start();
-  if (sleepErr != ESP_OK) {
-    ESP_LOGE(TAG, "esp_light_sleep_start failed: %s", esp_err_to_name(sleepErr));
-    vTaskDelay(pdMS_TO_TICKS(SLEEP_LOOP_DELAY_MS));
-  }
+  // The DSI panel continues scanning from PSRAM even when its backlight is off.
+  // Explicit light sleep would interrupt scanout while the DSI bus is active.
+  vTaskDelay(pdMS_TO_TICKS(displaySleeping.load() ? SLEEP_LOOP_DELAY_MS : ACTIVE_LOOP_DELAY_MS));
 }
 
 void app_note_user_activity() {
@@ -323,23 +304,9 @@ void my_touchpad_read(lv_indev_t *indev_driver, lv_indev_data_t *data) {
   int32_t y = 0;
   bool touched = DisplayManager::gfx.getTouch(&x, &y);
 
-  constexpr bool FLIP_X = false;
-  constexpr bool FLIP_Y = true;
-  constexpr bool SWAP_XY = false;
-
   if (touched) {
-    int32_t tx = x;
-    int32_t ty = y;
-
-    if (SWAP_XY)
-      std::swap(tx, ty);
-    if (FLIP_X)
-      tx = static_cast<int32_t>(DisplayManager::gfx.screenWidth - tx - 1);
-    if (FLIP_Y)
-      ty = static_cast<int32_t>(DisplayManager::gfx.screenHeight - ty - 1);
-
-    data->point.x = tx;
-    data->point.y = ty;
+    data->point.x = x;
+    data->point.y = y;
     data->state = LV_INDEV_STATE_PRESSED;
 
     lv_display_trigger_activity(lvgl_disp);
@@ -354,25 +321,15 @@ void my_touchpad_read(lv_indev_t *indev_driver, lv_indev_data_t *data) {
 }
 
 // --- App setup ---
-auto manualCalibration = display::ManualCalibration::instance();
 auto firstScreen = display::FirstScreen::instance();
 
 void setup() {
   ESP_LOGI(TAG, "ES32 DCC Controller");
 
-  display::calibrateState calibrated = manualCalibration->loadCalibrationFromNVS();
-
   ESP_LOGI(TAG, "Init Display");
 
-  DisplayManager::gfx.begin();
-  DisplayManager::gfx.setRotation(0);
-  DisplayManager::gfx.fillScreen(TFT_BLACK);
+  ESP_ERROR_CHECK(DisplayManager::gfx.begin());
   DisplayManager::gfx.setBrightness(255);
-
-  if (calibrated == display::calibrateState::calibrate) {
-    manualCalibration->calibrate();
-    return;
-  }
 
   lv_init();
   lv_tick_set_cb(lv_tick_ms_cb);
@@ -508,27 +465,15 @@ void setup() {
       },
       nullptr);
 
-  switch (calibrated) {
-  case display::calibrateState::calibrated:
-    xTaskCreate(
-        [](void *parameters) {
-          (void)parameters;
-          vTaskDelay(pdMS_TO_TICKS(2000));
-          utilities::WifiHandler::instance()->init_wifi();
-          vTaskDelete(nullptr);
-        },
-        "wifi_init_del", 4096, nullptr, tskIDLE_PRIORITY + 1, nullptr);
-    firstScreen->showScreen();
-    break;
-  case display::calibrateState::notCalibrated:
-  case display::calibrateState::showScreen:
-    manualCalibration->showScreen();
-    break;
-  default:
-    ESP_LOGI(TAG, "Calibrated is not correct.");
-    manualCalibration->showScreen();
-    break;
-  }
+  xTaskCreate(
+      [](void *parameters) {
+        (void)parameters;
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        utilities::WifiHandler::instance()->init_wifi();
+        vTaskDelete(nullptr);
+      },
+      "wifi_init_del", 4096, nullptr, tskIDLE_PRIORITY + 1, nullptr);
+  firstScreen->showScreen();
 
   ESP_LOGI(TAG, "Setup complete. UI should be visible.");
 }

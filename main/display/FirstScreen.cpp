@@ -1,12 +1,11 @@
 /**
  * @file FirstScreen.cpp
  * @brief Home screen shown after boot, displaying WiFi status and navigation
- *        buttons for Connect DCC, Scan WiFi, Calibrate, and Settings.
+ *        buttons for Connect DCC, Scan WiFi, and Settings.
  */
 #include "FirstScreen.h"
 #include "ConnectDCC.h"
 #include "LvglWrapper.h"
-#include "ManualCalibration.h"
 #include "SettingsScreen.h"
 #include "WifiListScreen.h"
 #include "definitions.h"
@@ -84,7 +83,6 @@ void FirstScreen::enableButtons(bool enableConnect) {
   } else {
     lv_obj_clear_state(btn_connect, LV_STATE_DISABLED);
   }
-  lv_obj_clear_state(btn_cal, LV_STATE_DISABLED);
   lv_obj_clear_state(btn_wifi_scan, LV_STATE_DISABLED);
   lv_obj_clear_state(btn_settings, LV_STATE_DISABLED);
 }
@@ -95,7 +93,6 @@ void FirstScreen::disableButtons() {
 
   ESP_LOGI(TAG, "DisableButtons");
   lv_obj_add_state(btn_connect, LV_STATE_DISABLED);
-  lv_obj_clear_state(btn_cal, LV_STATE_DISABLED);
   lv_obj_add_state(btn_wifi_scan, LV_STATE_DISABLED);
   lv_obj_clear_state(btn_settings, LV_STATE_DISABLED);
 }
@@ -113,9 +110,6 @@ void FirstScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
 
   btn_wifi_scan = makeButton(lvObj_, "Scan WiFi", 220, 42, LV_ALIGN_CENTER, 0, -35, "button.primary");
   lv_obj_add_event_cb(btn_wifi_scan, &FirstScreen::event_wifi_list_trampoline, LV_EVENT_CLICKED, this);
-
-  btn_cal = makeButton(lvObj_, "Calibrate", 220, 42, LV_ALIGN_CENTER, 0, 20, "button.secondary");
-  lv_obj_add_event_cb(btn_cal, &FirstScreen::event_calibrate_trampoline, LV_EVENT_CLICKED, this);
 
   btn_settings = makeButton(lvObj_, "Settings", 220, 42, LV_ALIGN_CENTER, 0, 75, "button.secondary");
   lv_obj_add_event_cb(btn_settings, &FirstScreen::event_settings_trampoline, LV_EVENT_CLICKED, this);
@@ -161,7 +155,6 @@ void FirstScreen::cleanUp() {
   lbl_title = nullptr;
   btn_connect = nullptr;
   btn_wifi_scan = nullptr;
-  btn_cal = nullptr;
   btn_settings = nullptr;
   lbl_status = nullptr;
   lbl_ip = nullptr;
@@ -175,7 +168,7 @@ void FirstScreen::moveFocus(int direction) {
     return;
   }
 
-  constexpr int total = 4;
+  constexpr int total = 3;
   int idx = focusedIndex;
   if (idx < 0 || idx >= total) {
     idx = 0;
@@ -192,8 +185,7 @@ void FirstScreen::moveFocus(int direction) {
 void FirstScreen::updateFocusedState() {
   applyFocusOutline(btn_connect, focusedIndex == 0);
   applyFocusOutline(btn_wifi_scan, focusedIndex == 1);
-  applyFocusOutline(btn_cal, focusedIndex == 2);
-  applyFocusOutline(btn_settings, focusedIndex == 3);
+  applyFocusOutline(btn_settings, focusedIndex == 2);
 }
 
 void FirstScreen::rotaryMoveFocus(int direction) { moveFocus(direction); }
@@ -207,9 +199,7 @@ void FirstScreen::rotaryActivateFocused() {
     lv_obj_send_event(btn_connect, LV_EVENT_CLICKED, nullptr);
   } else if (focusedIndex == 1 && btn_wifi_scan && !lv_obj_has_state(btn_wifi_scan, LV_STATE_DISABLED)) {
     lv_obj_send_event(btn_wifi_scan, LV_EVENT_CLICKED, nullptr);
-  } else if (focusedIndex == 2 && btn_cal && !lv_obj_has_state(btn_cal, LV_STATE_DISABLED)) {
-    lv_obj_send_event(btn_cal, LV_EVENT_CLICKED, nullptr);
-  } else if (focusedIndex == 3 && btn_settings && !lv_obj_has_state(btn_settings, LV_STATE_DISABLED)) {
+  } else if (focusedIndex == 2 && btn_settings && !lv_obj_has_state(btn_settings, LV_STATE_DISABLED)) {
     lv_obj_send_event(btn_settings, LV_EVENT_CLICKED, nullptr);
   }
 }
@@ -235,18 +225,6 @@ void FirstScreen::button_wifi_list_callback(lv_event_t *e) {
   cleanUp();
   auto wifiScreen = WifiListScreen::instance();
   wifiScreen->showScreen(FirstScreen::instance());
-}
-
-void FirstScreen::button_calibrate_callback(lv_event_t *e) {
-  if (isCleanedUp)
-    return;
-
-  if (lv_event_get_code(e) != LV_EVENT_CLICKED)
-    return;
-  ESP_LOGI(TAG, "Calibrate button clicked!");
-  cleanUp();
-  auto calScreen = ManualCalibration::instance();
-  calScreen->showScreen(FirstScreen::instance());
 }
 
 void FirstScreen::button_settings_callback(lv_event_t *e) {

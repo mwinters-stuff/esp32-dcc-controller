@@ -31,7 +31,7 @@ static inline int8_t IRAM_ATTR decode_quadrature_delta(uint8_t transition) {
 static inline uint8_t IRAM_ATTR gpio_level_isr_safe(gpio_num_t pin) {
   const uint32_t pinNum = static_cast<uint32_t>(pin);
   if (pinNum < 32U) {
-    return static_cast<uint8_t>((GPIO.in >> pinNum) & 0x1U);
+    return static_cast<uint8_t>((GPIO.in.val >> pinNum) & 0x1U);
   }
   return static_cast<uint8_t>((GPIO.in1.val >> (pinNum - 32U)) & 0x1U);
 }
@@ -360,12 +360,9 @@ bool RotaryEncoder::init(gpio_num_t gpioA, gpio_num_t gpioB, bool reverseDirecti
     }
 
     const button_config_t btn_cfg = {};
-    const button_gpio_config_t btn_gpio_cfg = {
-        .gpio_num = static_cast<int32_t>(gpioSw),
-        .active_level = switchActiveLevel,
-        .enable_power_save = false,
-        .disable_pull = false,
-    };
+    button_gpio_config_t btn_gpio_cfg = {};
+    btn_gpio_cfg.gpio_num = static_cast<int32_t>(gpioSw);
+    btn_gpio_cfg.active_level = switchActiveLevel;
 
     button_handle_t buttonHandle = nullptr;
     if (iot_button_new_gpio_device(&btn_cfg, &btn_gpio_cfg, &buttonHandle) != ESP_OK || buttonHandle == nullptr) {

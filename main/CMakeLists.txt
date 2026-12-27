@@ -20,8 +20,11 @@ idf_component_register(
     spiffs
     esp_http_server
     spi_flash
+    esp_lcd
+    esp_driver_i2c
+    esp_driver_ledc
+    esp_mm
     lvgl__lvgl
-    LovyanGFX
     DCCEXProtocol
   INCLUDE_DIRS
     "."
