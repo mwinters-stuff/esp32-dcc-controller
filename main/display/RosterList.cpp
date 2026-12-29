@@ -7,6 +7,7 @@
  * via the shared focus and selection helpers.
  */
 #include "RosterList.h"
+#include "BottomButtons.h"
 #include "LvglWrapper.h"
 #include "connection/wifi_control.h"
 #include "definitions.h"
@@ -106,12 +107,10 @@ void RosterListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen
   // Title
   lbl_title = makeLabel(lvObj_, "Roster", LV_ALIGN_TOP_MID, 0, 8, "label.title", &lv_font_montserrat_30);
 
-  // Main roster list
-  list_roster = makeListView(lvObj_, 0, 40, 320, 380);
+  btn_back = makeBottomButtons(lvObj_, {"Back", "button.secondary", [this](lv_event_t *e) { button_back_callback(e); }})
+                 .left;
 
-  // Bottom Buttons
-  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, "button.secondary");
-  lv_obj_add_event_cb(btn_back, &RosterListScreen::event_back_trampoline, LV_EVENT_CLICKED, this);
+  list_roster = makeScreenListView(lvObj_, lbl_title, btn_back);
 
   roster_received_sub = lv_msg_subscribe(
       MSG_DCC_ROSTER_LIST_RECEIVED,

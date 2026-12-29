@@ -1,5 +1,6 @@
 #include "SettingsScreen.h"
 
+#include "BottomButtons.h"
 #include "LvglWrapper.h"
 #include "definitions.h"
 
@@ -59,8 +60,11 @@ void SettingsScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
   lv_label_set_long_mode(lbl_hint, LV_LABEL_LONG_WRAP);
   lv_obj_set_style_text_align(lbl_hint, LV_TEXT_ALIGN_CENTER, 0);
 
-  btn_save = makeButton(lvObj_, "Save", 200, 44, LV_ALIGN_BOTTOM_MID, 0, -58, "button.primary");
-  btn_back = makeButton(lvObj_, "Back", 200, 44, LV_ALIGN_BOTTOM_MID, 0, -10, "button.secondary");
+  auto buttons =
+      makeBottomButtons(lvObj_, {"Back", "button.secondary", [this](lv_event_t *e) { button_back_callback(e); }}, {},
+                        {"Save", "button.primary", [this](lv_event_t *e) { button_save_callback(e); }});
+  btn_back = buttons.left;
+  btn_save = buttons.right;
 
   lbl_status = makeLabel(lvObj_, "", LV_ALIGN_BOTTOM_MID, 0, -110, "label.main");
   lv_obj_set_hidden(lbl_status, true);
@@ -70,8 +74,6 @@ void SettingsScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
   lv_obj_add_event_cb(btn_display_off_plus, &SettingsScreen::event_display_off_plus_trampoline, LV_EVENT_CLICKED, this);
   lv_obj_add_event_cb(btn_sleep_disc_minus, &SettingsScreen::event_sleep_disc_minus_trampoline, LV_EVENT_CLICKED, this);
   lv_obj_add_event_cb(btn_sleep_disc_plus, &SettingsScreen::event_sleep_disc_plus_trampoline, LV_EVENT_CLICKED, this);
-  lv_obj_add_event_cb(btn_save, &SettingsScreen::event_save_trampoline, LV_EVENT_CLICKED, this);
-  lv_obj_add_event_cb(btn_back, &SettingsScreen::event_back_trampoline, LV_EVENT_CLICKED, this);
 
   refreshLabels();
   focusedIndex = 0;
@@ -164,8 +166,8 @@ void SettingsScreen::updateFocusedState() {
   applyFocusOutline(btn_display_off_plus, focusedIndex == 1);
   applyFocusOutline(btn_sleep_disc_minus, focusedIndex == 2);
   applyFocusOutline(btn_sleep_disc_plus, focusedIndex == 3);
-  applyFocusOutline(btn_save, focusedIndex == 4);
-  applyFocusOutline(btn_back, focusedIndex == 5);
+  applyFocusOutline(btn_back, focusedIndex == 4);
+  applyFocusOutline(btn_save, focusedIndex == 5);
 }
 
 void SettingsScreen::rotaryMoveFocus(int direction) { moveFocus(direction); }
@@ -183,10 +185,10 @@ void SettingsScreen::rotaryActivateFocused() {
     lv_obj_send_event(btn_sleep_disc_minus, LV_EVENT_CLICKED, nullptr);
   } else if (focusedIndex == 3 && btn_sleep_disc_plus) {
     lv_obj_send_event(btn_sleep_disc_plus, LV_EVENT_CLICKED, nullptr);
-  } else if (focusedIndex == 4 && btn_save) {
-    lv_obj_send_event(btn_save, LV_EVENT_CLICKED, nullptr);
-  } else if (focusedIndex == 5 && btn_back) {
+  } else if (focusedIndex == 4 && btn_back) {
     lv_obj_send_event(btn_back, LV_EVENT_CLICKED, nullptr);
+  } else if (focusedIndex == 5 && btn_save) {
+    lv_obj_send_event(btn_save, LV_EVENT_CLICKED, nullptr);
   }
 }
 

@@ -84,24 +84,6 @@ private:
 protected:
   ConnectDCCScreen() = default;
 
-  static void event_connect_trampoline(lv_event_t *e) {
-    auto *self = static_cast<ConnectDCCScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_connect_callback(e);
-  }
-
-  static void event_save_trampoline(lv_event_t *e) {
-    auto *self = static_cast<ConnectDCCScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_save_callback(e);
-  }
-
-  static void event_back_trampoline(lv_event_t *e) {
-    auto *self = static_cast<ConnectDCCScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_back_callback(e);
-  }
-
   static void event_listitem_click_trampoline(lv_event_t *e) {
     auto *self = static_cast<ConnectDCCScreen *>(lv_event_get_user_data(e));
     if (self)

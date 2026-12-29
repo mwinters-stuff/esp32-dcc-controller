@@ -1,9 +1,14 @@
 #pragma once
+#include "esp_err.h"
+#include "esp_event_base.h"
+#include "freertos/idf_additions.h"
+#include <cstdint>
 #include <memory>
 
 #include <esp_wifi.h>
 #include <map>
 #include <mdns.h>
+#include <string>
 #include <vector>
 
 namespace utilities {

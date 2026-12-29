@@ -184,9 +184,6 @@ void WifiConnectScreen::setSSID(const std::string &ssid) { this->ssid = ssid; }
 // toggle button, connect button and on-screen keyboard.
 void WifiConnectScreen::createScreen() {
 
-  lv_obj_set_size(lvObj_, lv_display_get_horizontal_resolution(NULL), lv_display_get_vertical_resolution(NULL));
-  lv_obj_center(lvObj_);
-
   lbl_title = makeLabel(lvObj_, "Connecting To", LV_ALIGN_TOP_MID, 0, 8, "label.title", &lv_font_montserrat_22);
 
   lbl_subtitle = makeLabel(lvObj_, ssid.c_str(), LV_ALIGN_TOP_MID, 0, 40, "label.main");
@@ -226,7 +223,7 @@ void WifiConnectScreen::createScreen() {
   lv_obj_set_width(lbl_status2, lv_pct(100));
   lv_obj_set_hidden(lbl_status2, true);
 
-  lbl_spinner = makeSpinner(lv_screen_active(), 0, 0, 40, 1000);
+  lbl_spinner = makeSpinner(lvObj_, 0, 0, 40, 1000);
   lv_obj_set_hidden(lbl_spinner, true);
 }
 

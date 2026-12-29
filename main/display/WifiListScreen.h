@@ -39,18 +39,6 @@ public:
 protected:
   WifiListScreen() = default;
 
-  static void event_connect_trampoline(lv_event_t *e) {
-    auto *self = static_cast<WifiListScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_connect_event_callback(e);
-  }
-
-  static void event_back_trampoline(lv_event_t *e) {
-    auto *self = static_cast<WifiListScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_back_event_callback(e);
-  }
-
   static void event_listitem_click_trampoline(lv_event_t *e) {
     auto *self = static_cast<WifiListScreen *>(lv_event_get_user_data(e));
     if (self)

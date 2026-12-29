@@ -7,6 +7,7 @@
  * of the currently selected route.
  */
 #include "RouteList.h"
+#include "BottomButtons.h"
 #include "DCCEXRoutes.h"
 #include "LvglWrapper.h"
 #include "connection/wifi_control.h"
@@ -43,16 +44,16 @@ void RouteListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen)
 
   lbl_title = makeLabel(lvObj_, "Routes", LV_ALIGN_TOP_MID, 0, 8, "label.title", &lv_font_montserrat_30);
 
-  list_routes = makeListView(lvObj_, 0, 40, 320, 340);
-  lv_obj_add_event_cb(list_routes, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
-
   lbl_status = makeLabel(lvObj_, "Select a route", LV_ALIGN_BOTTOM_MID, 0, -58, "label.main");
 
-  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, "button.secondary");
-  lv_obj_add_event_cb(btn_back, &RouteListScreen::event_back_trampoline, LV_EVENT_CLICKED, this);
+  auto buttons =
+      makeBottomButtons(lvObj_, {"Back", "button.secondary", [this](lv_event_t *e) { button_back_callback(e); }}, {},
+                        {"Pause", "button.secondary", [this](lv_event_t *e) { button_pause_resume_callback(e); }});
+  btn_back = buttons.left;
+  btn_pause_resume = buttons.right;
 
-  btn_pause_resume = makeButton(lvObj_, "Pause", 120, 40, LV_ALIGN_BOTTOM_RIGHT, -8, -12, "button.secondary");
-  lv_obj_add_event_cb(btn_pause_resume, &RouteListScreen::event_pause_resume_trampoline, LV_EVENT_CLICKED, this);
+  list_routes = makeScreenListView(lvObj_, lbl_title, lbl_status);
+  lv_obj_add_event_cb(list_routes, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
 
   refreshList();
   updatePauseResumeButton();

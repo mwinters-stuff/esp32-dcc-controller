@@ -7,14 +7,16 @@
  * connection is established the screen transitions to DCCMenu.
  */
 #include "ConnectDCC.h"
+#include "BottomButtons.h"
 #include "DCCMenu.h"
 #include "LvglWrapper.h"
 #include "MessageBox.h"
-#include "WaitingScreen.h"
+#include "StatusBar.h"
 #include "connection/wifi_control.h"
 #include "definitions.h"
 #include "display/DCCConnectListItem.h"
 #include "display/Screen.h"
+#include "display/WaitingScreen.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/idf_additions.h"
@@ -26,10 +28,10 @@
 #include "include/lvgl/core/lv_event.h"
 #include "include/lvgl/core/lv_obj.h"
 #include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_pos.h"
 #include "include/lvgl/core/lv_obj_scroll.h"
 #include "include/lvgl/core/lv_obj_style.h"
 #include "include/lvgl/core/lv_obj_tree.h"
-#include "include/lvgl/display/lv_display.h"
 #include "include/lvgl/font/lv_font.h"
 #include "include/lvgl/lv_types.h"
 #include "include/lvgl/widgets/lv_label.h"
@@ -112,8 +114,6 @@ void ConnectDCCScreen::updateSaveButtonLabel() {
 void ConnectDCCScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   isCleanedUp = false;
   autoConnectAttempted = false;
-  lv_obj_clean(lv_screen_active());
-  lvObj_ = lv_screen_active();
 
   detectedListItems.clear();
   currentButton = nullptr;
@@ -122,21 +122,22 @@ void ConnectDCCScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen
   // Title
   lbl_title = makeLabel(lvObj_, "Connect DCC", LV_ALIGN_TOP_MID, 0, 8, "label.title", &lv_font_montserrat_30);
 
-  // List for Auto Detect
-  list_auto = makeListView(lvObj_, 0, 40, 320, 380);
-  lv_obj_add_event_cb(list_auto, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
 
   // Show loading spinner while no DCC servers are listed.
   spinner = makeSpinner(lvObj_, 0, 0, 50);
 
-  // Bottom Buttons
-  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, "button.secondary");
-  lv_obj_add_event_cb(btn_back, &ConnectDCCScreen::event_back_trampoline, LV_EVENT_CLICKED, this);
-  btn_save = makeButton(lvObj_, "Save", 100, 40, LV_ALIGN_BOTTOM_MID, 0, -12, "button.primary");
-  lv_obj_add_event_cb(btn_save, &ConnectDCCScreen::event_save_trampoline, LV_EVENT_CLICKED, this);
-  btn_connect = makeButton(lvObj_, "Connect", 100, 40, LV_ALIGN_BOTTOM_RIGHT, -8, -12, "button.primary");
-  lv_obj_add_event_cb(btn_connect, &ConnectDCCScreen::event_connect_trampoline, LV_EVENT_CLICKED, this);
+  auto buttons = makeBottomButtons(lvObj_, {"Back", "button.secondary", [this](lv_event_t *e) { button_back_callback(e); }},
+                                   {"Save", "button.primary", [this](lv_event_t *e) { button_save_callback(e); }},
+                                   {"Connect", "button.primary", [this](lv_event_t *e) { button_connect_callback(e); }});
+  btn_back = buttons.left;
+  btn_save = buttons.middle;
+  btn_connect = buttons.right;
   updateSaveButtonLabel();
+
+  // List view below
+  list_auto = makeScreenListView(lvObj_, lbl_title, btn_connect);
+  lv_obj_add_event_cb(list_auto, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
+
 
   mdns_added_sub = lv_msg_subscribe(
       MSG_MDNS_DEVICE_ADDED,
@@ -237,7 +238,8 @@ void ConnectDCCScreen::refreshMdnsList() {
     return;
 
   // Guard against stale callbacks after this screen's widgets have been deleted.
-  if (!lvObj_ || !lv_obj_is_valid(lvObj_) || !list_auto || !lv_obj_is_valid(list_auto) || lv_screen_active() != lvObj_)
+  if (!lvObj_ || !lv_obj_is_valid(lvObj_) || !list_auto || !lv_obj_is_valid(list_auto) ||
+      lv_obj_get_screen(lvObj_) != lv_screen_active())
     return;
 
   auto wifiHandler = utilities::WifiHandler::instance();
@@ -422,6 +424,8 @@ void ConnectDCCScreen::connectToDCCDevice(const utilities::WithrottleDevice &dcc
   waitingScreen_->setSubLabel(dccDevice.hostname.empty() ? dccDevice.ip : dccDevice.hostname);
   waitingScreen_->showScreen(shared_from_this());
 
+  setStatusBarDccServer(dccDevice.instance.empty() ? dccDevice.ip + ":" + std::to_string(dccDevice.port)
+                                                   : dccDevice.instance);
   lv_msg_send(MSG_CONNECTING_TO_DCC_SERVER, NULL);
   wifiControl->startConnectToServer(dccDevice.ip.c_str(), dccDevice.port);
 

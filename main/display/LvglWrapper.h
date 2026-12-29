@@ -20,6 +20,8 @@ lv_obj_t *makeButton(lv_obj_t *parent, const char *text, int32_t width, int32_t 
                      const std::string &styleName = std::string(""), const lv_font_t *font = nullptr);
 lv_obj_t *makeListView(lv_obj_t *parent, int32_t x, int32_t y, int32_t width, int32_t height,
                        const std::string &styleName = std::string(""));
+// Title and bottom anchor are children of parent; the list fits between them.
+lv_obj_t *makeScreenListView(lv_obj_t *parent, lv_obj_t *title, lv_obj_t *bottomAnchor);
 lv_obj_t *makeSpinner(lv_obj_t *parent, int32_t x, int32_t y, int32_t size, uint16_t speed = 1000);
 lv_obj_t *makeVerticalLayout(lv_obj_t *parent, int32_t width = LV_SIZE_CONTENT, int32_t height = LV_SIZE_CONTENT);
 lv_obj_t *makeHorizontalLayout(lv_obj_t *parent, int32_t width = LV_SIZE_CONTENT, int32_t height = LV_SIZE_CONTENT);

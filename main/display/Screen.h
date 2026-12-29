@@ -12,17 +12,7 @@ class Screen {
 public:
   virtual ~Screen() = default;
 
-  virtual void showScreen(std::weak_ptr<Screen> parentScreen = std::weak_ptr<Screen>{}) {
-
-    lvObj_ = lv_screen_active();
-    // lv_obj_clean(lvObj_);
-
-    if (!parentScreen.expired()) {
-      parentScreen_ = parentScreen;
-    }
-
-    show(lvObj_, parentScreen);
-  }
+  virtual void showScreen(std::weak_ptr<Screen> parentScreen = std::weak_ptr<Screen>{});
 
 protected:
   virtual void show(lv_obj_t *parent = nullptr, std::weak_ptr<Screen> parentScreen = std::weak_ptr<Screen>{}) = 0;

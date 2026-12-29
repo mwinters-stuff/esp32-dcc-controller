@@ -7,6 +7,7 @@
  * rotary-encoder focus navigation.
  */
 #include "TurntableList.h"
+#include "BottomButtons.h"
 #include "DCCEXTurntables.h"
 #include "LvglWrapper.h"
 #include "connection/dcc_delegate.h"
@@ -48,13 +49,12 @@ void TurntableListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScr
   // Title
   lbl_title = makeLabel(lvObj_, "Turntables", LV_ALIGN_TOP_MID, 0, 8, "label.title", &lv_font_montserrat_30);
 
-  // List for Auto Detect
-  list_Turntables = makeListView(lvObj_, 0, 40, 320, 380);
-  lv_obj_add_event_cb(list_Turntables, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
+  btn_back = makeBottomButtons(lvObj_, {"Back", "button.secondary",
+                                        [this](lv_event_t *e) { button_back_callback(e); }})
+                 .left;
 
-  // Bottom Buttons
-  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, "button.secondary");
-  lv_obj_add_event_cb(btn_back, &TurntableListScreen::event_back_trampoline, LV_EVENT_CLICKED, this);
+  list_Turntables = makeScreenListView(lvObj_, lbl_title, btn_back);
+  lv_obj_add_event_cb(list_Turntables, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
 
   turntable_changed_sub = lv_msg_subscribe(
       MSG_DCC_TURNTABLE_CHANGED,

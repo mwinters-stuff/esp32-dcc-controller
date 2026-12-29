@@ -49,8 +49,6 @@ void return_to_main_screen(void *) {
 // connection-failed message.
 void WaitingScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   isCleanedUp = false;
-  lv_obj_clean(lv_screen_active());
-  lvObj_ = lv_screen_active();
 
   // Spinner sits in the upper half of the screen.
   spinner = makeSpinner(lvObj_, 0, -60, 40, 1000);

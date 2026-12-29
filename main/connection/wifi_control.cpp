@@ -246,13 +246,13 @@ void WifiControl::connectToServer(const char *server_ip, uint16_t port) {
     logStream = newLogStream;
     dccExProtocol = newProtocol;
     lastGetListsMs = dccex_esp_idf_millis();
-    currentConnectionState = CONNECTED;
     activeServerIp_ = server_ip;
     activeServerPort_ = port;
+    currentConnectionState = CONNECTED;
     xSemaphoreGive(stateMutex_);
   }
 
-  ESP_LOGI(TAG, "Connection process completed with state: %d", currentConnectionState);
+  ESP_LOGI(TAG, "Connection process completed with state: %d", currentConnectionState.load());
 }
 
 // Main protocol loop: takes the state mutex and calls
@@ -330,7 +330,7 @@ void WifiControl::loop() {
 // short-lived FreeRTOS task that calls connectToServer on the lwIP thread.
 void WifiControl::startConnectToServer(const char *server_ip, uint16_t port) {
   if (currentConnectionState == CONNECTING || currentConnectionState == CONNECTED) {
-    ESP_LOGI(TAG, "Ignoring connect request; current state=%d", currentConnectionState);
+    ESP_LOGI(TAG, "Ignoring connect request; current state=%d", currentConnectionState.load());
     return;
   }
   auto *args = new ConnectTaskArgs{this, server_ip, port};

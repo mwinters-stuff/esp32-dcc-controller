@@ -65,20 +65,6 @@ protected:
     }
   }
 
-  static void event_save_trampoline(lv_event_t *e) {
-    auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-    if (self) {
-      self->button_save_callback(e);
-    }
-  }
-
-  static void event_back_trampoline(lv_event_t *e) {
-    auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-    if (self) {
-      self->button_back_callback(e);
-    }
-  }
-
 private:
   bool rotaryInputEnabled() const override { return !isCleanedUp; }
   void rotaryMoveFocus(int direction) override;

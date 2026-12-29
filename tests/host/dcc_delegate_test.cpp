@@ -1,5 +1,6 @@
 #include "connection/dcc_delegate.h"
 #include "ui/lv_msg.h"
+#include "definitions.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>

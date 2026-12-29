@@ -51,7 +51,7 @@ public:
   }
   void init();
   bool connect();
-  connection_state connectionState() const { return currentConnectionState; }
+  connection_state connectionState() const { return currentConnectionState.load(); }
 
   void failError(err_t err);
   void connectToServer(const char *server_ip, uint16_t port);
@@ -78,7 +78,7 @@ public:
 private:
   static err_t tcp_connected_callback(void *arg, struct tcp_pcb *tpcb, err_t err);
   static void tcp_connect_err_callback(void *arg, err_t err);
-  connection_state currentConnectionState = NOT_CONNECTED;
+  std::atomic<connection_state> currentConnectionState{NOT_CONNECTED};
   uint64_t lastGetListsMs = 0;
   volatile bool connectCallbackDone_ = false;
   volatile bool connectCallbackSuccess_ = false;

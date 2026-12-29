@@ -56,12 +56,6 @@ private:
 protected:
   TurnoutListScreen() = default;
 
-  static void event_back_trampoline(lv_event_t *e) {
-    auto *self = static_cast<TurnoutListScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_back_callback(e);
-  }
-
   static void event_listitem_click_trampoline(lv_event_t *e) {
     auto *self = static_cast<TurnoutListScreen *>(lv_event_get_user_data(e));
     if (self)

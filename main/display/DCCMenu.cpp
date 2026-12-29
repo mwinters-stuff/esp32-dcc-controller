@@ -13,6 +13,7 @@
 #include "FirstScreen.h"
 #include "LvglWrapper.h"
 #include "RosterList.h"
+#include "StatusBar.h"
 #include "RouteList.h"
 #include "TurnoutList.h"
 #include "TurntableList.h"
@@ -56,6 +57,7 @@ void DCCMenu::setConnectedServer(std::string ip, int port, std::string dccname) 
   this->ip = ip;
   this->port = port;
   this->dccname = dccname;
+  setStatusBarDccServer(dccname.empty() ? ip + ":" + std::to_string(port) : dccname);
 }
 
 // Ensures a one-shot timer exists that hides the status label when it fires.
@@ -132,8 +134,6 @@ void DCCMenu::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   // Title Label
   isCleanedUp = false;
   lastStatusText.clear();
-  lv_obj_clean(lv_screen_active());
-  lvObj_ = lv_screen_active();
 
   lbl_title = makeLabel(lvObj_, dccname.c_str(), LV_ALIGN_TOP_MID, 0, 10, "label.title", &lv_font_montserrat_30);
 

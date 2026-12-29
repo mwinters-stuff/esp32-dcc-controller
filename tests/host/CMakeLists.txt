@@ -45,3 +45,20 @@ add_host_test(dcc_delegate_test
   ../../main/connection/dcc_delegate.cpp
   ../../main/ui/lv_msg.cpp
 )
+add_host_test(status_bar_test
+  status_bar_test.cpp
+)
+add_host_test(bottom_buttons_test
+  bottom_buttons_test.cpp
+  ../../main/display/BottomButtons.cpp
+)
+target_include_directories(bottom_buttons_test BEFORE PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/bottom_buttons_fakes"
+)
+add_host_test(screen_list_view_test
+  screen_list_view_test.cpp
+  ../../main/display/ScreenListView.cpp
+)
+target_include_directories(screen_list_view_test BEFORE PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/bottom_buttons_fakes"
+)

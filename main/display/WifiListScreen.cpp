@@ -7,20 +7,11 @@
  * access point and tap Connect to proceed to WifiConnectScreen.
  */
 #include "WifiListScreen.h"
+#include "BottomButtons.h"
 #include "LvglWrapper.h"
 #include "WifiConnectScreen.h"
 #include "WifiListItem.h"
 #include "definitions.h"
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <esp_event.h>
-#include <esp_log.h>
-#include <memory>
-#include <nvs_flash.h>
-#include <regex.h>
-#include <string.h>
-#include <string>
 #include "display/Screen.h"
 #include "esp_err.h"
 #include "esp_wifi.h"
@@ -38,10 +29,20 @@
 #include "include/lvgl/core/lv_obj_tree.h"
 #include "include/lvgl/display/lv_display.h"
 #include "include/lvgl/lv_types.h"
+#include "ui/lv_msg.h"
+#include "utilities/WifiHandler.h"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <esp_event.h>
+#include <esp_log.h>
+#include <memory>
+#include <nvs_flash.h>
+#include <regex.h>
+#include <string.h>
+#include <string>
 #include <utility>
 #include <vector>
-#include "utilities/WifiHandler.h"
-#include "ui/lv_msg.h"
 
 namespace display {
 
@@ -52,24 +53,22 @@ void WifiListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
   utilities::WifiHandler::instance()->stopMdnsSearchLoop();
   isCleanedUp = false;
 
-  // Full-screen container
-  lv_obj_set_size(lvObj_, lv_display_get_horizontal_resolution(nullptr), lv_display_get_vertical_resolution(nullptr));
-  lv_obj_set_scrollable(lvObj_, false);
-
   // Title label at top
   lbl_title = makeLabel(lvObj_, "WiFi List", LV_ALIGN_TOP_MID, 0, 8, "label.title");
 
-  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, std::string("button.secondary"));
-  lv_obj_add_event_cb(btn_back, event_back_trampoline, LV_EVENT_CLICKED, this);
-
-  btn_connect = makeButton(lvObj_, "Connect", 100, 40, LV_ALIGN_BOTTOM_RIGHT, -8, -12, std::string("button.primary"));
-  lv_obj_add_event_cb(btn_connect, event_connect_trampoline, LV_EVENT_CLICKED, this);
+  auto buttons = makeBottomButtons(lvObj_,
+                                   {"Back", "button.secondary", [this](lv_event_t *e) { button_back_event_callback(e); }},
+                                   {},
+                                   {"Connect", "button.primary",
+                                    [this](lv_event_t *e) { button_connect_event_callback(e); }});
+  btn_back = buttons.left;
+  btn_connect = buttons.right;
 
   // List view below
-  list_view = makeListView(lvObj_, 0, 40, 320, 380);
+  list_view = makeScreenListView(lvObj_, lbl_title, btn_connect);
   lv_obj_add_event_cb(list_view, event_listitem_click_trampoline, LV_EVENT_CLICKED, this);
 
-  ESP_LOGI("WIFI_LIST_SCREEN", "WifiListScreen shown");
+  ESP_LOGI(TAG, "WifiListScreen shown");
 
   items.clear();
   focusedIndex = 0;

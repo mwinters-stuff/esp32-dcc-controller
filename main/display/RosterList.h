@@ -99,11 +99,5 @@ private:
 
 protected:
   RosterListScreen() = default;
-
-  static void event_back_trampoline(lv_event_t *e) {
-    auto *self = static_cast<RosterListScreen *>(lv_event_get_user_data(e));
-    if (self)
-      self->button_back_callback(e);
-  }
 };
 } // namespace display

@@ -19,7 +19,7 @@
   "clangd.arguments": [
     "--background-index",
     "--query-driver=**",
-    "--resource-dir=/usr/lib/llvm-21/lib/clang/21",
+    "--resource-dir=/home/mathew/.espressif/tools/esp-clang-libs/esp-21.1.3_20260408/esp-clang/lib/clang/21",
     "--compile-commands-dir=/home/mathew/src/esp32-dcc-controller/build"
   ]
 }

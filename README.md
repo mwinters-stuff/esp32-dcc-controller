@@ -3,6 +3,8 @@
 [![Build and test](https://github.com/mwinters-stuff/esp32-dcc-controller/actions/workflows/build.yml/badge.svg)](https://github.com/mwinters-stuff/esp32-dcc-controller/actions/workflows/build.yml)
 
 Touchscreen DCC-EX throttle controller for ESP32-P4 using ESP-IDF and LVGL.
+The top status bar shows the connected DCC server and Wi-Fi signal strength, refreshed every two seconds.
+Wi-Fi percentage is an approximate linear scale from -100 dBm (0%) to -50 dBm (100%).
 
 ## Guition JC4880P443C_I_W, ESP32-P4 revision 3
 
@@ -83,6 +85,12 @@ Use this map to find where network connections, discovered devices, and hardware
 	- Route controls.
 - `main/display/TurntableList.*`
 	- Turntable controls.
+- `main/display/BottomButtons.*`
+	- Creates up to three bottom-aligned buttons in left, middle, and right slots. Each slot can specify its label,
+	  style, click handler, and width; empty slots are omitted. Handlers can capture their context. Returned button
+	  pointers can be used to update labels or state.
+- `main/display/ScreenListView.cpp`
+	- Sizes screen lists between their title and bottom controls using the available content width.
 
 ### Shared Messages And Storage Keys
 
@@ -102,7 +110,7 @@ when stopped, clicking switches its direction.
 ## Host-side tests
 
 The host tests compile production power-settings, TCP stream, DCC delegate,
-and message-bus code with NVS, networking, protocol, FreeRTOS, and LVGL fakes.
+message-bus, and bottom-button code with NVS, networking, protocol, FreeRTOS, and LVGL fakes.
 They use GoogleTest and GoogleMock and need CMake and a C++17 compiler, but no
 ESP-IDF installation or device.
 CMake downloads a pinned GoogleTest release the first time it configures the
