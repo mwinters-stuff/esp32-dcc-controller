@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Configure host tests
         run: cmake -S tests/host -B build/host-tests
