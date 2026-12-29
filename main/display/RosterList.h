@@ -1,12 +1,18 @@
 #pragma once
+#include "DCCEXLoco.h"
 #include "RotaryListScreenBase.h"
+#include "display/Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 #include "utilities/RotaryEncoder.h"
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/task.h>
 #include <memory>
+#include <vector>
 #include "ui/lv_msg.h"
 
 #include "RosterListItem.h"

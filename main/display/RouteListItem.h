@@ -1,7 +1,17 @@
 #pragma once
 #include "LvglWrapper.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/font/lv_symbol_def.h"
+#include "include/lvgl/layouts/lv_flex.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include <cstddef>
 #include <lvgl.h>
 #include <string>
+#include <utility>
 
 namespace display {
 

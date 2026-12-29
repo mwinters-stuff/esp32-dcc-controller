@@ -1,6 +1,9 @@
 #pragma once
 
 #include "P4Display.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/lv_types.h"
+#include <cstdint>
 #include <lvgl.h>
 
 class DisplayManager {

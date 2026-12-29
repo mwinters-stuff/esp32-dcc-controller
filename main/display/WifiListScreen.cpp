@@ -11,11 +11,35 @@
 #include "WifiConnectScreen.h"
 #include "WifiListItem.h"
 #include "definitions.h"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <esp_event.h>
 #include <esp_log.h>
+#include <memory>
 #include <nvs_flash.h>
 #include <regex.h>
+#include <string.h>
 #include <string>
+#include "display/Screen.h"
+#include "esp_err.h"
+#include "esp_wifi.h"
+#include "esp_wifi_types_generic.h"
+#include "freertos/idf_additions.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/core/lv_anim.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_scroll.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/lv_types.h"
+#include <utility>
+#include <vector>
 #include "utilities/WifiHandler.h"
 #include "ui/lv_msg.h"
 
@@ -29,16 +53,16 @@ void WifiListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) 
   isCleanedUp = false;
 
   // Full-screen container
-  lv_obj_set_size(lvObj_, lv_display_get_horizontal_resolution(NULL), lv_display_get_vertical_resolution(NULL));
+  lv_obj_set_size(lvObj_, lv_display_get_horizontal_resolution(nullptr), lv_display_get_vertical_resolution(nullptr));
   lv_obj_set_scrollable(lvObj_, false);
 
   // Title label at top
   lbl_title = makeLabel(lvObj_, "WiFi List", LV_ALIGN_TOP_MID, 0, 8, "label.title");
 
-  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, "button.secondary");
+  btn_back = makeButton(lvObj_, "Back", 100, 40, LV_ALIGN_BOTTOM_LEFT, 8, -12, std::string("button.secondary"));
   lv_obj_add_event_cb(btn_back, event_back_trampoline, LV_EVENT_CLICKED, this);
 
-  btn_connect = makeButton(lvObj_, "Connect", 100, 40, LV_ALIGN_BOTTOM_RIGHT, -8, -12, "button.primary");
+  btn_connect = makeButton(lvObj_, "Connect", 100, 40, LV_ALIGN_BOTTOM_RIGHT, -8, -12, std::string("button.primary"));
   lv_obj_add_event_cb(btn_connect, event_connect_trampoline, LV_EVENT_CLICKED, this);
 
   // List view below

@@ -3,6 +3,10 @@
 #include "RotaryListScreenBase.h"
 #include <DCCEXProtocol.h>
 #include <memory>
+#include "display/Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
+#include <string>
 #include "ui/lv_msg.h"
 
 namespace display {

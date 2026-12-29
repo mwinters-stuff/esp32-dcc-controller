@@ -4,6 +4,9 @@
 #include <memory>
 
 #include "RouteListItem.h"
+#include "display/Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 
 namespace display {
 class RouteListScreen : public RotaryListScreenBase, public std::enable_shared_from_this<RouteListScreen> {

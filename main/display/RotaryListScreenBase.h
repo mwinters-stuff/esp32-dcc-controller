@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Screen.h"
+#include "include/lvgl/lv_types.h"
 #include <atomic>
 #include <cstdint>
 

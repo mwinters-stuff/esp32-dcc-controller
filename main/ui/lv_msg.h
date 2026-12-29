@@ -6,6 +6,8 @@
 
 #include <stdint.h>
 
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/misc/lv_async.h"
 #include "lvgl.h"
 
 #ifdef __cplusplus

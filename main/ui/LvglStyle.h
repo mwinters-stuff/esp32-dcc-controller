@@ -1,5 +1,11 @@
 #pragma once
 
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_style.h"
+#include "include/lvgl/core/lv_style_gen.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/lv_types.h"
+#include <cstdint>
 #include <lvgl.h>
 
 namespace ui {

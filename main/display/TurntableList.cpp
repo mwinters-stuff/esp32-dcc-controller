@@ -7,9 +7,28 @@
  * rotary-encoder focus navigation.
  */
 #include "TurntableList.h"
+#include "DCCEXTurntables.h"
 #include "LvglWrapper.h"
+#include "connection/dcc_delegate.h"
 #include "connection/wifi_control.h"
 #include "definitions.h"
+#include "display/ListItemBase.h"
+#include "display/Screen.h"
+#include "display/TurntableListItem.h"
+#include "esp_log.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/core/lv_anim.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_scroll.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/core/lv_timer.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/lv_types.h"
+#include "ui/lv_msg.h"
 #include <cstdio>
 #include <memory>
 #include <vector>

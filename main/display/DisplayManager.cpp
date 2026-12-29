@@ -5,6 +5,11 @@
  * Owns the display instance and provides LVGL's flush callback.
  */
 #include "DisplayManager.h"
+#include "display/P4Display.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/lv_types.h"
+#include <cstdint>
 #include <esp_log.h>
 
 P4Display DisplayManager::gfx;

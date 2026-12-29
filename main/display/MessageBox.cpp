@@ -8,6 +8,26 @@
  */
 #include "MessageBox.h"
 #include "LvglWrapper.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/api_map/lv_api_map_v9_1.h"
+#include "include/lvgl/api_map/lv_api_map_v9_5.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/draw/lv_palette.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/font/lv_symbol_def.h"
+#include "include/lvgl/font/lv_text.h"
+#include "include/lvgl/layouts/lv_flex.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
 #include <esp_log.h>
 
 namespace display {

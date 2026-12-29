@@ -1,9 +1,8 @@
 #ifndef _DCC_DELEGATE_H
 #define _DCC_DELEGATE_H
 
-#include "definitions.h"
+#include "DCCEXLoco.h"
 #include <DCCEXProtocol.h>
-#include <stdio.h>
 
 struct TurnoutActionData {
   int turnoutId;

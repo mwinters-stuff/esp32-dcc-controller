@@ -13,9 +13,35 @@
 #include "WaitingScreen.h"
 #include "connection/wifi_control.h"
 #include "definitions.h"
+#include "display/DCCConnectListItem.h"
+#include "display/Screen.h"
+#include "esp_err.h"
+#include "esp_log.h"
+#include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/api_map/lv_api_map_v9_5.h"
+#include "include/lvgl/core/lv_anim.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_scroll.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include "nvs.h"
+#include "portmacro.h"
+#include "ui/lv_msg.h"
 #include "utilities/WifiHandler.h"
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <nvs_handle.hpp>
+#include <string>
 #include <vector>
 
 namespace display {

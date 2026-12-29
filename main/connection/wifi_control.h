@@ -1,8 +1,9 @@
 #pragma once
 
-#ifndef _WIFI_CONTROL_H
-#define _WIFI_CONTROL_H
-
+#include "DCCEXLoco.h"
+#include "lwip/err.h"
+#include <cstdint>
+#include <string>
 #include <DCCEXProtocol.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
@@ -102,4 +103,3 @@ private:
 };
 }; // namespace utilities
 
-#endif

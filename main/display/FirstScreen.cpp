@@ -9,8 +9,21 @@
 #include "SettingsScreen.h"
 #include "WifiListScreen.h"
 #include "definitions.h"
+#include "display/Screen.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include "ui/lv_msg.h"
 #include "utilities/WifiHandler.h"
 #include <esp_log.h>
+#include <memory>
 
 namespace display {
 static const char *TAG = "FIRST_SCREEN";

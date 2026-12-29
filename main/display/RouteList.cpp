@@ -7,10 +7,26 @@
  * of the currently selected route.
  */
 #include "RouteList.h"
+#include "DCCEXRoutes.h"
 #include "LvglWrapper.h"
 #include "connection/wifi_control.h"
+#include "display/RouteListItem.h"
+#include "display/Screen.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/core/lv_anim.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_scroll.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
 #include <cstdio>
 #include <esp_log.h>
+#include <memory>
 
 namespace display {
 

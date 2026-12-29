@@ -1,6 +1,9 @@
 #ifndef _LIST_ITEM_BASE_H
 #define _LIST_ITEM_BASE_H
 
+#include "include/lvgl/draw/lv_image_dsc.h"
+#include "include/lvgl/lv_types.h"
+#include <cstddef>
 #include <lvgl.h>
 #include <string>
 

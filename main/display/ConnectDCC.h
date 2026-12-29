@@ -2,8 +2,13 @@
 #include "RotaryListScreenBase.h"
 #include <memory>
 #include <lvgl.h>
+#include <vector>
 #include "DCCConnectListItem.h"
+#include "display/Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 #include "ui/lv_msg.h"
+#include "utilities/WifiHandler.h"
 
 namespace display {
 class WaitingScreen;

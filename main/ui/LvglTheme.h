@@ -1,11 +1,18 @@
 #pragma once
 
 #include "LvglStyle.h"
+#include "include/lvgl/core/lv_style.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/draw/lv_palette.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/lv_types.h"
+#include <cstdint>
 #include <esp_log.h>
 #include <lvgl.h>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 
 namespace ui {
 // static const char *TAG = "LVGL_THEME";

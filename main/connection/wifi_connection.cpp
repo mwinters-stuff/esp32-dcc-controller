@@ -7,6 +7,8 @@
  * WifiControl::failError() on the wifi_loop_task.
  */
 #include "wifi_connection.h"
+#include "freertos/idf_additions.h"
+#include "lwip/err.h"
 
 namespace utilities {
 QueueHandle_t tcp_fail_queue = xQueueCreate(10, sizeof(err_t));

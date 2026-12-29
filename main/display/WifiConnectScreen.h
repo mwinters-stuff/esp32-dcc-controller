@@ -1,8 +1,11 @@
 #include "Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 #include "ui/lv_msg.h"
 #include <esp_log.h>
 #include <esp_wifi.h>
 #include <lvgl.h>
+#include <memory>
 #include <string>
 
 namespace display {

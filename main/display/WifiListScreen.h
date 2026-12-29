@@ -5,6 +5,11 @@
 #include <vector>
 
 #include "RotaryListScreenBase.h"
+#include "display/Screen.h"
+#include "esp_wifi_types_generic.h"
+#include "freertos/idf_additions.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 
 namespace display {
 

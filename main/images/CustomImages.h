@@ -2,7 +2,8 @@
 #ifndef CUSTOM_IMAGES_H
 #define CUSTOM_IMAGES_H
 
-#include <lvgl.h>
+#include "include/lvgl/draw/lv_image_dsc.h"
+
 
 // void registerCustomImages();
 

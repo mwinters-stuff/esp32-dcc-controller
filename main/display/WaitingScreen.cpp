@@ -11,6 +11,24 @@
 #include "LvglWrapper.h"
 #include "MessageBox.h"
 #include "definitions.h"
+#include "display/Screen.h"
+#include "esp_timer.h"
+#include "include/lvgl/api_map/lv_api_map_v9_1.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/font/lv_text.h"
+#include "include/lvgl/layouts/lv_flex.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include "ui/lv_msg.h"
+#include <memory>
+#include <string>
 
 namespace display {
 

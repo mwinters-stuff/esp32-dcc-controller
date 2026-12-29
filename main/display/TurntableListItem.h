@@ -2,9 +2,19 @@
 #include "ListItemBase.h"
 #include "LvglWrapper.h"
 #include "images/CustomImages.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/draw/lv_image_dsc.h"
+#include "include/lvgl/layouts/lv_flex.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include <cstddef>
 #include <esp_log.h>
 #include <lvgl.h>
 #include <string>
+#include <utility>
 
 namespace display {
 

@@ -8,13 +8,15 @@
  * keeping the UI layer decoupled from the TCP/protocol thread.
  */
 #include "dcc_delegate.h"
+#include <cstdint>
 #include <esp_log.h>
 #include <esp_timer.h>
 
+#include "DCCEXLoco.h"
+#include "DCCEXProtocol.h"
 #include "definitions.h"
 #include "ui/lv_msg.h"
 #include <lvgl.h>
-#include <stdio.h>
 
 // lv_msg_send must be called from the LVGL task. These helpers schedule the
 // send via lv_async_call so that delegate callbacks (which fire from wifi_loop_task)

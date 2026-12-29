@@ -8,6 +8,10 @@
  * while sends are dispatched from the LVGL task.
  */
 #include "lv_msg.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/misc/lv_async.h"
+#include "include/lvgl/osal/lv_os.h"
+#include "portmacro.h"
 #include <algorithm>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>

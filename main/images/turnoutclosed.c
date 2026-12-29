@@ -1,3 +1,7 @@
+#include "include/lvgl/config/lv_conf_internal.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/draw/lv_image_dsc.h"
+#include <stdint.h>
 #ifdef __has_include
 #if __has_include("lvgl.h")
 #ifndef LV_LVGL_H_INCLUDE_SIMPLE

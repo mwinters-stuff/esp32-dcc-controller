@@ -3,7 +3,15 @@
 
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 #include "freertos/queue.h"
+#include "lwip/err.h"
+#include "lwip/ip.h"
+#include "lwip/pbuf.h"
+#include "lwip/tcpbase.h"
+#include "lwipopts.h"
+#include "portmacro.h"
 #include <DCCStream.h>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <esp_log.h>
 #include <esp_timer.h> // For get_absolute_time(), to_ms_since_boot()

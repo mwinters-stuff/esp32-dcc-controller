@@ -1,2 +1,7 @@
 CompileFlags:
     Remove: [-f*, -m*]
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: Strict
+  Includes:
+    IgnoreHeader: lvgl\.h

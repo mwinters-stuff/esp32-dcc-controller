@@ -1,7 +1,11 @@
 #pragma once
 
 #include "RotaryListScreenBase.h"
+#include "display/Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 #include "utilities/PowerSettings.h"
+#include <memory>
 
 namespace display {
 

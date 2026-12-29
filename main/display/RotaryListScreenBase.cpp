@@ -1,5 +1,12 @@
 #include "RotaryListScreenBase.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/core/lv_style.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/lv_types.h"
 #include "utilities/RotaryEncoder.h"
+#include <atomic>
+#include <cstdint>
 #include <lvgl.h>
 #include "ui/lv_msg.h"
 

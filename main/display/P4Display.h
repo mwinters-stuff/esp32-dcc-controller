@@ -1,5 +1,7 @@
 #pragma once
 
+#include "driver/i2c_types.h"
+#include "include/lvgl/core/lv_area.h"
 #include <cstdint>
 #include <driver/i2c_master.h>
 #include <esp_err.h>

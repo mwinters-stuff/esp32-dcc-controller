@@ -9,13 +9,23 @@
  */
 #include "wifi_control.h"
 
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
 #include <lwip/ip_addr.h>
 #include <lwip/tcp.h>
 #include <lwip/tcpip.h>
 
 // #include "../config.h"
+#include "DCCEXLoco.h"
 #include "definitions.h"
+#include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
 #include "freertos/task.h"
+#include "lwip/err.h"
+#include "lwip/tcpbase.h"
+#include "lwipopts.h"
+#include "portmacro.h"
 #include "ui/lv_msg.h"
 #include "wifi_connection.h"
 #include <DCCEXProtocol.h>
@@ -24,6 +34,7 @@
 #include <esp_timer.h>
 #include <lvgl.h>
 #include <lwip/apps/mdns.h>
+#include <memory>
 
 namespace utilities {
 extern QueueHandle_t tcp_fail_queue;

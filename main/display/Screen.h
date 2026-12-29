@@ -1,4 +1,6 @@
 #pragma once
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/lv_types.h"
 #include <esp_err.h>
 #include <esp_log.h>
 #include <lvgl.h>

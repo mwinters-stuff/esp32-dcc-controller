@@ -3,9 +3,26 @@
 #include "LvglWrapper.h"
 #include "definitions.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <esp_log.h>
+#include "display/Screen.h"
+#include "esp_err.h"
+#include "include/lvgl/api_map/lv_api_map_v9_1.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/font/lv_text.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include <memory>
 #include "ui/lv_msg.h"
+#include "utilities/PowerSettings.h"
 
 namespace display {
 

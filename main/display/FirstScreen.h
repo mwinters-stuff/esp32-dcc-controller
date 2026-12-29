@@ -1,5 +1,8 @@
 #pragma once
 
+#include "display/Screen.h"
+#include "include/lvgl/core/lv_event.h"
+#include "include/lvgl/lv_types.h"
 #include "ui/lv_msg.h"
 #include <memory>
 

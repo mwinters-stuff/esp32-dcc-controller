@@ -1,5 +1,17 @@
 #include "P4Display.h"
+#include "driver/i2c_master.h"
+#include "driver/i2c_types.h"
+#include "esp_err.h"
+#include "esp_lcd_types.h"
+#include "hal/gpio_types.h"
+#include "hal/i2c_types.h"
+#include "hal/lcd_types.h"
+#include "hal/ledc_types.h"
+#include "include/lvgl/core/lv_area.h"
+#include "soc/clk_tree_defs.h"
+#include "soc/gpio_num.h"
 
+#include <cstdint>
 #include <cstring>
 #include <driver/gpio.h>
 #include <driver/ledc.h>
@@ -11,8 +23,10 @@
 #include <esp_ldo_regulator.h>
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/projdefs.h>
 #include <freertos/task.h>
 #include <initializer_list>
+#include <freertos/portmacro.h>
 
 namespace {
 constexpr char TAG[] = "P4Display";

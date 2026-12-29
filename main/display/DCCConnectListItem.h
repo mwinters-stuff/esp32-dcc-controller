@@ -1,6 +1,12 @@
 #pragma once
 #include "LvglWrapper.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/font/lv_symbol_def.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
 #include "utilities/WifiHandler.h"
+#include <cstddef>
 #include <esp_log.h>
 #include <lvgl.h>
 #include <memory>

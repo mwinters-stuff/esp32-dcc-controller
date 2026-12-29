@@ -7,7 +7,31 @@
  * All functions must be called from the LVGL task.
  */
 #include "LvglWrapper.h"
+#include "esp_log.h"
+#include "include/lvgl/api_map/lv_api_map_v8.h"
+#include "include/lvgl/config/lv_conf_internal.h"
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_scroll.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
+#include "include/lvgl/core/lv_obj_tree.h"
+#include "include/lvgl/display/lv_display.h"
+#include "include/lvgl/draw/lv_color.h"
+#include "include/lvgl/draw/lv_image_dsc.h"
+#include "include/lvgl/layouts/lv_flex.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_button.h"
+#include "include/lvgl/widgets/lv_image.h"
+#include "include/lvgl/widgets/lv_keyboard.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include "include/lvgl/widgets/lv_spinner.h"
+#include "include/lvgl/widgets/lv_textarea.h"
 #include "ui/LvglTheme.h"
+#include <cstddef>
+#include <cstdint>
+#include <string>
 namespace display {
 
 static const char *TAG = "LVGL_WRAPPER";

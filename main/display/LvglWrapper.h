@@ -1,6 +1,11 @@
 #pragma once
 
-#include <lvgl.h>
+#include "include/lvgl/core/lv_area.h"
+#include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/draw/lv_image_dsc.h"
+#include "include/lvgl/lv_types.h"
+#include "include/lvgl/widgets/lv_label.h"
+#include <cstdint>
 #include <string>
 
 namespace display {
@@ -10,15 +15,15 @@ void setStylePart(lv_obj_t *widget, const std::string &styleName, lv_style_selec
 
 lv_obj_t *getActiveScreen();
 lv_obj_t *makeLabel(lv_obj_t *parent, const char *text, lv_align_t align, int32_t x_ofs, int32_t y_ofs,
-                    const std::string &styleName = "", const lv_font_t *font = nullptr);
-lv_obj_t *makeButton(lv_obj_t *parent, const char *text, int32_t width, int32_t height, lv_align_t align, int32_t x_ofs,
-                     int32_t y_ofs, const std::string &styleName = "", const lv_font_t *font = nullptr);
+                    const std::string &styleName = std::string(""), const lv_font_t *font = nullptr);
+lv_obj_t *makeButton(lv_obj_t *parent, const char *text, int32_t width, int32_t height, lv_align_t align, int32_t x_ofs, int32_t y_ofs,
+                     const std::string &styleName = std::string(""), const lv_font_t *font = nullptr);
 lv_obj_t *makeListView(lv_obj_t *parent, int32_t x, int32_t y, int32_t width, int32_t height,
-                       const std::string &styleName = "");
+                       const std::string &styleName = std::string(""));
 lv_obj_t *makeSpinner(lv_obj_t *parent, int32_t x, int32_t y, int32_t size, uint16_t speed = 1000);
 lv_obj_t *makeVerticalLayout(lv_obj_t *parent, int32_t width = LV_SIZE_CONTENT, int32_t height = LV_SIZE_CONTENT);
 lv_obj_t *makeHorizontalLayout(lv_obj_t *parent, int32_t width = LV_SIZE_CONTENT, int32_t height = LV_SIZE_CONTENT);
-lv_obj_t *makeTextArea(lv_obj_t *parent, const std::string &placeholder = "", bool password = false,
+lv_obj_t *makeTextArea(lv_obj_t *parent, const std::string &placeholder = std::string(""), bool password = false,
                        bool one_line = true);
 lv_obj_t *makeButtonSymbol(lv_obj_t *parent, const std::string &symbol, const int32_t width = 40,
                            const int32_t height = 40, bool checkable = false);
