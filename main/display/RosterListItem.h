@@ -6,6 +6,7 @@
 #include "include/lvgl/core/lv_obj.h"
 #include "include/lvgl/core/lv_obj_event.h"
 #include "include/lvgl/core/lv_obj_pos.h"
+#include "include/lvgl/core/lv_obj_scroll.h"
 #include "include/lvgl/core/lv_obj_style.h"
 #include "include/lvgl/core/lv_obj_style_gen.h"
 #include "include/lvgl/draw/lv_color.h"
@@ -31,7 +32,6 @@ namespace display {
 
 class RosterListItem {
 public:
-  using SelectCallback = std::function<void(int address)>;
   using ThrottleCallback = std::function<void(int address, int speed, Direction direction)>;
   using StopCallback = std::function<void(int address)>;
   using FunctionCallback = std::function<void(int address, int function, bool on)>;
@@ -39,10 +39,10 @@ public:
   lv_obj_t *parentObj;
   size_t index;
 
-  RosterListItem(lv_obj_t *parent, size_t index, Loco *loco, SelectCallback onSelect, ThrottleCallback onThrottle,
-                 StopCallback onStop, FunctionCallback onFunction)
-      : parentObj(parent), index(index), selectCallback_(std::move(onSelect)), throttleCallback_(std::move(onThrottle)),
-        stopCallback_(std::move(onStop)), functionCallback_(std::move(onFunction)) {
+  RosterListItem(lv_obj_t *parent, size_t index, Loco *loco, ThrottleCallback onThrottle, StopCallback onStop,
+                 FunctionCallback onFunction)
+      : parentObj(parent), index(index), throttleCallback_(std::move(onThrottle)), stopCallback_(std::move(onStop)),
+        functionCallback_(std::move(onFunction)) {
     if (loco) {
       address = loco->getAddress();
       const char *locoName = loco->getName();
@@ -58,15 +58,14 @@ public:
 
     lvObj = lv_obj_create(parent);
     lv_obj_set_width(lvObj, lv_pct(100));
-    lv_obj_set_height(lvObj, LV_SIZE_CONTENT);
+    lv_obj_set_height(lvObj, lv_pct(100));
+    lv_obj_set_scroll_dir(lvObj, LV_DIR_VER);
     lv_obj_set_style_pad_top(lvObj, 6, LV_PART_MAIN);
     lv_obj_set_style_pad_bottom(lvObj, 6, LV_PART_MAIN);
     lv_obj_set_style_pad_left(lvObj, 8, LV_PART_MAIN);
     lv_obj_set_style_pad_right(lvObj, 8, LV_PART_MAIN);
     lv_obj_set_flex_flow(lvObj, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(lvObj, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_clickable(lvObj, true);
-    lv_obj_add_event_cb(lvObj, &RosterListItem::event_row_click_trampoline, LV_EVENT_CLICKED, this);
 
     headerRow_ = lv_obj_create(lvObj);
     makeFlatContainer_(headerRow_);
@@ -78,11 +77,12 @@ public:
 
     nameLabel_ = lv_label_create(headerRow_);
     lv_obj_set_width(nameLabel_, lv_pct(100));
-    lv_obj_set_height(nameLabel_, lv_font_get_line_height(&lv_font_montserrat_20));
+    lv_obj_set_height(nameLabel_, lv_font_get_line_height(&lv_font_montserrat_30));
     lv_label_set_long_mode(nameLabel_, LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_set_style_text_font(nameLabel_, &lv_font_montserrat_20, LV_PART_MAIN);
+    lv_obj_set_style_text_font(nameLabel_, &lv_font_montserrat_30, LV_PART_MAIN);
     lv_label_set_text(nameLabel_, getDisplayName().c_str());
 
+    // Speed control row with left and right arrows and speed bar
     speedRow_ = lv_obj_create(headerRow_);
     makeFlatContainer_(speedRow_);
     lv_obj_set_width(speedRow_, lv_pct(100));
@@ -90,9 +90,11 @@ public:
     lv_obj_set_flex_flow(speedRow_, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(speedRow_, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(speedRow_, 4, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(speedRow_, 10, LV_PART_MAIN);
 
     arrowLeft_ = lv_label_create(speedRow_);
     lv_label_set_text(arrowLeft_, LV_SYMBOL_LEFT);
+    lv_obj_set_style_text_font(arrowLeft_, &lv_font_montserrat_30, LV_PART_MAIN);
 
     speedBar_ = lv_bar_create(speedRow_);
     lv_obj_set_flex_grow(speedBar_, 1);
@@ -100,69 +102,97 @@ public:
 
     arrowRight_ = lv_label_create(speedRow_);
     lv_label_set_text(arrowRight_, LV_SYMBOL_RIGHT);
+    lv_obj_set_style_text_font(arrowRight_, &lv_font_montserrat_30, LV_PART_MAIN);
 
+    // Additional controls
     expandedPanel_ = lv_obj_create(lvObj);
     makeFlatContainer_(expandedPanel_);
     lv_obj_set_width(expandedPanel_, lv_pct(100));
     lv_obj_set_height(expandedPanel_, LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(expandedPanel_, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_style_pad_top(expandedPanel_, 2, LV_PART_MAIN);
-    lv_obj_set_style_pad_row(expandedPanel_, 2, LV_PART_MAIN);
+    lv_obj_set_style_pad_top(expandedPanel_, 4, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(expandedPanel_, 4, LV_PART_MAIN);
 
+    // First row of controls - speed controls
     controlsRow1_ = lv_obj_create(expandedPanel_);
     makeFlatContainer_(controlsRow1_);
     lv_obj_set_width(controlsRow1_, lv_pct(100));
     lv_obj_set_height(controlsRow1_, LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(controlsRow1_, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_column(controlsRow1_, 6, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(controlsRow1_, 6, LV_PART_MAIN);
+    lv_obj_set_flex_align(controlsRow1_, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-    btnReverse_ = lv_btn_create(controlsRow1_);
+    btnSpeedDown_ = lv_btn_create(controlsRow1_);
+    lv_obj_add_event_cb(btnSpeedDown_, &RosterListItem::event_speed_down_trampoline, LV_EVENT_CLICKED, this);
+    lv_obj_t *lblSpeedDown = lv_label_create(btnSpeedDown_);
+    lv_label_set_text(lblSpeedDown, LV_SYMBOL_MINUS);
+    lv_obj_set_style_text_font(lblSpeedDown, &lv_font_montserrat_30, LV_PART_MAIN);
+
+    expandedSpeedLabel_ = lv_label_create(controlsRow1_);
+    lv_obj_set_style_text_font(expandedSpeedLabel_, &lv_font_montserrat_24, LV_PART_MAIN);
+
+    btnSpeedUp_ = lv_btn_create(controlsRow1_);
+    lv_obj_add_event_cb(btnSpeedUp_, &RosterListItem::event_speed_up_trampoline, LV_EVENT_CLICKED, this);
+    lv_obj_t *lblSpeedUp = lv_label_create(btnSpeedUp_);
+    lv_label_set_text(lblSpeedUp, LV_SYMBOL_PLUS);
+    lv_obj_set_style_text_font(lblSpeedUp, &lv_font_montserrat_30, LV_PART_MAIN);
+
+    lv_obj_update_layout(speedRow_);
+    lv_obj_update_layout(controlsRow1_);
+
+    // Second row of controls
+    controlsRow2_ = lv_obj_create(expandedPanel_);
+    makeFlatContainer_(controlsRow2_);
+    lv_obj_set_width(controlsRow2_, lv_pct(100));
+    lv_obj_set_height(controlsRow2_, lv_obj_get_height(controlsRow1_));
+    lv_obj_set_flex_flow(controlsRow2_, LV_FLEX_FLOW_ROW);
+    lv_obj_set_style_pad_column(controlsRow2_, 6, LV_PART_MAIN);
+    lv_obj_set_style_pad_row(controlsRow2_, 6, LV_PART_MAIN);
+    lv_obj_set_flex_align(controlsRow2_, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+
+
+    btnReverse_ = lv_btn_create(controlsRow2_);
     lv_obj_add_event_cb(btnReverse_, &RosterListItem::event_reverse_trampoline, LV_EVENT_CLICKED, this);
     lv_obj_t *lblReverse = lv_label_create(btnReverse_);
     lv_label_set_text(lblReverse, LV_SYMBOL_LEFT);
-
-    btnBrake_ = lv_btn_create(controlsRow1_);
+    lv_obj_set_style_text_font(lblReverse, &lv_font_montserrat_30, LV_PART_MAIN);
+    lv_obj_set_width(btnReverse_, lv_obj_get_width(btnSpeedDown_));
+    lv_obj_align(lblReverse, LV_ALIGN_CENTER, 0, 0);
+    
+    btnBrake_ = lv_btn_create(controlsRow2_);
     lv_obj_set_flex_grow(btnBrake_, 1);
     lv_obj_add_event_cb(btnBrake_, &RosterListItem::event_brake_trampoline, LV_EVENT_CLICKED, this);
     lv_obj_t *lblBrake = lv_label_create(btnBrake_);
     lv_label_set_text(lblBrake, "Brake");
-    lv_obj_set_width(lblBrake, lv_pct(100));
+    lv_obj_set_style_text_font(lblBrake, &lv_font_montserrat_24, LV_PART_MAIN);
     lv_obj_set_style_text_align(lblBrake, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_set_height(btnBrake_, lv_pct(100));
+    lv_obj_align(lblBrake, LV_ALIGN_CENTER, 0, 0);
 
-    btnStop_ = lv_btn_create(controlsRow1_);
+    btnStop_ = lv_btn_create(controlsRow2_);
     lv_obj_set_flex_grow(btnStop_, 1);
     lv_obj_add_event_cb(btnStop_, &RosterListItem::event_stop_trampoline, LV_EVENT_CLICKED, this);
     lv_obj_t *lblStop = lv_label_create(btnStop_);
     lv_label_set_text(lblStop, "Stop");
-    lv_obj_set_width(lblStop, lv_pct(100));
+    lv_obj_set_style_text_font(lblStop, &lv_font_montserrat_24, LV_PART_MAIN);
     lv_obj_set_style_text_align(lblStop, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+    lv_obj_set_height(btnStop_, lv_pct(100));
+    lv_obj_align(lblStop, LV_ALIGN_CENTER, 0, 0);
 
-    btnForward_ = lv_btn_create(controlsRow1_);
+
+    btnForward_ = lv_btn_create(controlsRow2_);
     lv_obj_add_event_cb(btnForward_, &RosterListItem::event_forward_trampoline, LV_EVENT_CLICKED, this);
     lv_obj_t *lblForward = lv_label_create(btnForward_);
     lv_label_set_text(lblForward, LV_SYMBOL_RIGHT);
+    lv_obj_set_style_text_font(lblForward, &lv_font_montserrat_30, LV_PART_MAIN);
+    lv_obj_set_width(btnForward_, lv_obj_get_width(btnSpeedUp_));
+    lv_obj_align(lblForward, LV_ALIGN_CENTER, 0, 0);
 
-    controlsRow2_ = lv_obj_create(expandedPanel_);
-    makeFlatContainer_(controlsRow2_);
-    lv_obj_set_width(controlsRow2_, lv_pct(100));
-    lv_obj_set_height(controlsRow2_, LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(controlsRow2_, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(controlsRow2_, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-
-    btnSpeedDown_ = lv_btn_create(controlsRow2_);
-    lv_obj_add_event_cb(btnSpeedDown_, &RosterListItem::event_speed_down_trampoline, LV_EVENT_CLICKED, this);
-    lv_obj_t *lblSpeedDown = lv_label_create(btnSpeedDown_);
-    lv_label_set_text(lblSpeedDown, "-");
-
-    expandedSpeedLabel_ = lv_label_create(controlsRow2_);
-
-    btnSpeedUp_ = lv_btn_create(controlsRow2_);
-    lv_obj_add_event_cb(btnSpeedUp_, &RosterListItem::event_speed_up_trampoline, LV_EVENT_CLICKED, this);
-    lv_obj_t *lblSpeedUp = lv_label_create(btnSpeedUp_);
-    lv_label_set_text(lblSpeedUp, "+");
 
     functionsLabel_ = lv_label_create(expandedPanel_);
     lv_label_set_text(functionsLabel_, "Functions");
+    lv_obj_set_style_text_font(functionsLabel_, &lv_font_montserrat_24, LV_PART_MAIN);
 
     functionsContainer_ = lv_obj_create(expandedPanel_);
     makeFlatContainer_(functionsContainer_);
@@ -172,10 +202,9 @@ public:
     lv_obj_set_style_pad_column(functionsContainer_, 6, LV_PART_MAIN);
     lv_obj_set_style_pad_row(functionsContainer_, 2, LV_PART_MAIN);
 
-    loco_ = loco;
-    functionsBuilt_ = false;
-
-    setExpanded(false);
+    if (loco) {
+      buildFunctionButtons_(loco);
+    }
     updateState(speed_, direction_, functionMap_);
   }
 
@@ -185,48 +214,58 @@ public:
 
   int getAddress() const { return address; }
 
-  void setExpanded(bool expanded) {
-    expanded_ = expanded;
-    if (expanded_) {
-      lv_obj_set_hidden(expandedPanel_, false);
-      // Lazy-load function buttons on first expansion
-      if (!functionsBuilt_ && loco_) {
-        buildFunctionButtons_(loco_);
-        functionsBuilt_ = true;
-      }
-    } else {
-      lv_obj_set_hidden(expandedPanel_, true);
-    }
-  }
-
-  bool isExpanded() const { return expanded_; }
-
   void updateState(int speed, Direction direction, int functionMap) {
     speed_ = speed;
     if (speed_ < 0) {
       speed_ = 0;
     } else if (speed_ > 126) {
       speed_ = 126;
-    }
+    } 
+    
     direction_ = direction;
     functionMap_ = functionMap;
 
     lv_bar_set_value(speedBar_, speed_, LV_ANIM_OFF);
 
     char speedText[32];
-    std::snprintf(speedText, sizeof(speedText), "S:%d", speed_);
+    std::snprintf(speedText, sizeof(speedText), "Speed: %d %s", speed_, direction_ == Forward ? "Forward" : "Reverse");
     lv_label_set_text(expandedSpeedLabel_, speedText);
     lv_obj_set_style_text_opa(arrowLeft_, direction_ == Reverse ? LV_OPA_COVER : LV_OPA_30, LV_PART_MAIN);
     lv_obj_set_style_text_opa(arrowRight_, direction_ == Forward ? LV_OPA_COVER : LV_OPA_30, LV_PART_MAIN);
+
+    if (speed_ == 0) {
+      if(direction_ == Forward){
+        lv_obj_remove_state(btnReverse_, LV_STATE_DISABLED);
+        lv_obj_add_state(btnForward_, LV_STATE_DISABLED);
+      }else{
+        lv_obj_remove_state(btnForward_, LV_STATE_DISABLED);
+        lv_obj_add_state(btnReverse_, LV_STATE_DISABLED);
+      }
+
+      lv_obj_remove_state(btnSpeedUp_, LV_STATE_DISABLED);
+      lv_obj_add_state(btnSpeedDown_, LV_STATE_DISABLED);
+
+    } else {
+      lv_obj_add_state(btnReverse_, LV_STATE_DISABLED);
+      lv_obj_add_state(btnForward_, LV_STATE_DISABLED);
+
+      if(speed_ == 126) {
+        lv_obj_add_state(btnSpeedUp_, LV_STATE_DISABLED);
+      } else {
+        lv_obj_remove_state(btnSpeedUp_, LV_STATE_DISABLED);
+      }
+      lv_obj_remove_state(btnSpeedDown_, LV_STATE_DISABLED);
+    }
 
     for (const auto &entry : functionButtons_) {
       const bool on = (functionMap_ & (1 << entry.first)) != 0;
       if (on) {
         lv_obj_add_state(entry.second, LV_STATE_CHECKED);
       } else {
-        lv_obj_clear_state(entry.second, LV_STATE_CHECKED);
+        lv_obj_remove_state(entry.second, LV_STATE_CHECKED);
       }
     }
+
   }
 
 private:
@@ -258,11 +297,6 @@ private:
   int speed_ = 0;
   Direction direction_ = Forward;
   int functionMap_ = 0;
-  bool expanded_ = false;
-  bool functionsBuilt_ = false;
-  Loco *loco_ = nullptr;
-
-  SelectCallback selectCallback_;
   ThrottleCallback throttleCallback_;
   StopCallback stopCallback_;
   FunctionCallback functionCallback_;
@@ -284,6 +318,7 @@ private:
       lv_obj_t *btn = lv_btn_create(functionsContainer_);
       lv_obj_set_width(btn, lv_pct(100));
       lv_obj_set_checkable(btn, true);
+      lv_obj_set_style_text_font(btn, &lv_font_montserrat_20, LV_PART_MAIN);
       lv_obj_add_event_cb(btn, &RosterListItem::event_function_trampoline, LV_EVENT_CLICKED, this);
 
       char btnLabel[64];
@@ -309,13 +344,6 @@ private:
       }
     }
     return -1;
-  }
-
-  static void event_row_click_trampoline(lv_event_t *e) {
-    auto *self = static_cast<RosterListItem *>(lv_event_get_user_data(e));
-    if (self) {
-      self->handleRowClick_(e);
-    }
   }
 
   static void event_reverse_trampoline(lv_event_t *e) {
@@ -364,16 +392,6 @@ private:
     auto *self = static_cast<RosterListItem *>(lv_event_get_user_data(e));
     if (self) {
       self->handleFunctionClick_(e);
-    }
-  }
-
-  void handleRowClick_(lv_event_t *e) {
-    if (lv_event_get_code(e) != LV_EVENT_CLICKED) {
-      return;
-    }
-
-    if (selectCallback_) {
-      selectCallback_(address);
     }
   }
 

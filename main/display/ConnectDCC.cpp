@@ -369,7 +369,7 @@ void ConnectDCCScreen::cleanUp() {
   currentButton = nullptr;
   savedListItem = nullptr;
   focusedIndex = -1;
-  waitingScreen_.reset();
+  // waitingScreen_ must survive: showing it is what triggers this cleanup.
 }
 
 // Convenience overload: extracts the WithrottleDevice from a list item and

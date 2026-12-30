@@ -40,3 +40,12 @@ jobs:
             -w /project \
             -e IDF_GIT_SAFE_DIR=/project \
             espressif/idf:v6.1.1 idf.py build
+
+      - name: Configure roster UI tests
+        run: cmake -S tests/roster_ui -B build/roster-ui-tests
+
+      - name: Build roster UI tests
+        run: cmake --build build/roster-ui-tests --parallel 2
+
+      - name: Run roster UI tests
+        run: ctest --test-dir build/roster-ui-tests --output-on-failure --no-tests=error

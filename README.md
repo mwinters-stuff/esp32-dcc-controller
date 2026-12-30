@@ -104,7 +104,9 @@ The P4 display and GT911 touch configuration is in `main/display/P4Display.cpp`.
 Rotary options are configured via `main/Kconfig.projbuild` and `idf.py menuconfig`;
 select unused GPIOs before enabling the encoders.
 
-On the roster screen, clicking the second (throttle) encoder brakes a moving locomotive by setting its speed to zero;
+On the roster screen, swipe left or right (or turn the navigation encoder) to switch locomotives.
+Swipe vertically within a locomotive to reach its function buttons. The throttle encoder controls the visible locomotive.
+Clicking the second (throttle) encoder brakes a moving locomotive by setting its speed to zero;
 when stopped, clicking switches its direction.
 
 ## Host-side tests
@@ -128,19 +130,23 @@ The ESP-IDF Unity test app uses its own build's compilation database.
 
 The fakes do not validate actual NVS, lwIP, DCCEXProtocol, FreeRTOS, LVGL, or
 hardware behavior.
+
+The separate roster UI test uses the managed LVGL component and simulated touch
+input with fake locomotive, network, and encoder dependencies; it does not
+exercise the throttle encoder's event queue. First run an
+ESP-IDF firmware build to fetch managed components, then run:
+
+```bash
+cmake -S tests/roster_ui -B build/roster-ui-tests
+cmake --build build/roster-ui-tests --parallel
+ctest --test-dir build/roster-ui-tests --output-on-failure
+```
+
+This does not replace testing on the device.
 For on-device Unity tests, see `test_apps/power_settings/README.md`.
-GitHub Actions runs the host tests, then builds the Unity test app and the
-controller firmware using ESP-IDF 6.1.1. It does not run tests on a device.
-
-## Turntable Note
-
-If you are using a DCC turntable, you currently need these upstream pull requests until they are merged, if that happens:
-
-- `DCC-EX/EX-Turntable` PR 111: `https://github.com/DCC-EX/EX-Turntable/pull/111`
-- `DCC-EX/CommandStation-EX` PR 517: `https://github.com/DCC-EX/CommandStation-EX/pull/517`
-
-If you don't use those PR's then doing a 180 degree rotation
-will not work.
+GitHub Actions runs the host tests, builds the Unity test app and controller
+firmware using ESP-IDF 6.1.1, then runs the roster UI test. It does not run
+tests on a device.
 
 ## Useful Files
 

@@ -1,8 +1,8 @@
 #pragma once
 #include "DCCEXLoco.h"
 #include "RotaryListScreenBase.h"
+#include "display/BottomButtons.h"
 #include "display/Screen.h"
-#include "include/lvgl/core/lv_event.h"
 #include "include/lvgl/lv_types.h"
 #include "utilities/RotaryEncoder.h"
 #include <atomic>
@@ -39,21 +39,19 @@ public:
   std::shared_ptr<RosterListItem> getItemByAddress(int address);
 
   void button_back_callback(lv_event_t *e);
+  void button_prior_callback(lv_event_t *e);
+  void button_next_callback(lv_event_t *e);
 
 private:
   std::vector<std::shared_ptr<RosterListItem>> listItems;
   int focusedIndex = -1;
-  int expandedAddress = -1;
 
   bool rotaryInputEnabled() const override { return !isCleanedUp; }
   void rotaryMoveFocus(int direction) override;
   void rotaryActivateFocused() override;
 
   void moveFocus(int direction);
-  void updateFocusedState();
-  void updateExpandedState();
-  void scheduleSelectAddress(int address);
-  void selectAddress(int address);
+  void handlePageScroll(lv_event_t *e);
   void applyLocoState(int address, int speed, Direction direction, int functionMap);
   void requestThrottle(int address, int speed, Direction direction);
   void requestStop(int address);
@@ -69,11 +67,12 @@ private:
   bool enqueueThrottleEvent(int type, int32_t delta);
   void throttleEventTask();
 
+  void updateBottomButtonsState();
+
   static void throttle_rotate_trampoline(int32_t delta, void *userData);
   static void throttle_click_trampoline(void *userData);
   static void throttle_double_click_trampoline(void *userData);
   static void throttle_long_press_trampoline(void *userData);
-  static void select_address_trampoline(void *userData);
   static void throttle_process_trampoline(void *userData);
   static void throttle_event_task_trampoline(void *arg);
 
@@ -92,11 +91,11 @@ private:
   std::atomic<int> activeThrottleAddress_{-1};
   std::atomic<int32_t> pendingThrottleSteps_{0};
   std::atomic<bool> throttleProcessQueued_{false};
-  int pendingSelectAddress_ = -1;
-  bool selectProcessQueued_ = false;
+  bool refreshingList_ = false;
   int64_t lastThrottleStepUs_ = 0;
   size_t locoPollCursor_ = 0;
-
+  
+  BottomButtons bottomButtons;
 protected:
   RosterListScreen() = default;
 };

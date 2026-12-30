@@ -12,6 +12,13 @@
 namespace display {
 
 void Screen::showScreen(std::weak_ptr<Screen> parentScreen) {
+  // Popups and reconnects replace screens without going through their back buttons.
+  // Without this, the old screen keeps subscriptions and pointers to deleted widgets.
+  if (activeScreen_) {
+    activeScreen_->cleanUp();
+  }
+  activeScreen_ = this;
+
   lvObj_ = statusBarContent();
   lv_obj_clean(lvObj_);
 

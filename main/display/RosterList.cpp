@@ -2,9 +2,8 @@
  * @file RosterList.cpp
  * @brief Screen displaying the locomotive roster received from the DCC-EX server.
  *
- * Subscribes to MSG_ROSTER_UPDATED to keep the list in sync. Tapping a
- * locomotive opens DCCMenu for that engine. Supports rotary-encoder navigation
- * via the shared focus and selection helpers.
+ * Subscribes to roster and locomotive updates. Each locomotive is shown as an
+ * expanded page, navigable by swipe or rotary encoder.
  */
 #include "RosterList.h"
 #include "BottomButtons.h"
@@ -21,11 +20,14 @@
 #include "include/lvgl/core/lv_area.h"
 #include "include/lvgl/core/lv_event.h"
 #include "include/lvgl/core/lv_obj.h"
+#include "include/lvgl/core/lv_obj_event.h"
 #include "include/lvgl/core/lv_obj_pos.h"
 #include "include/lvgl/core/lv_obj_scroll.h"
 #include "include/lvgl/core/lv_obj_style.h"
+#include "include/lvgl/core/lv_obj_style_gen.h"
 #include "include/lvgl/core/lv_obj_tree.h"
 #include "include/lvgl/font/lv_font.h"
+#include "include/lvgl/layouts/lv_flex.h"
 #include "include/lvgl/lv_types.h"
 #include "portmacro.h"
 #include "sdkconfig.h"
@@ -53,6 +55,7 @@ enum ThrottleEventType : int {
 struct ThrottleEvent {
   int type;
   int32_t delta;
+  int address;
 };
 
 int throttle_step_for_speed(int speed) {
@@ -67,51 +70,54 @@ int throttle_step_for_speed(int speed) {
   }
   return 5;
 }
-
-// Like lv_obj_scroll_to_view, but keeps the top of items taller than the viewport visible.
-void scroll_item_into_view(lv_obj_t *obj) {
-  lv_obj_t *parent = lv_obj_get_parent(obj);
-  if (!parent) {
-    return;
-  }
-  lv_obj_update_layout(parent);
-  const int32_t spaceTop = lv_obj_get_style_space_top(parent, LV_PART_MAIN);
-  const int32_t viewH = lv_obj_get_height(parent) - spaceTop - lv_obj_get_style_space_bottom(parent, LV_PART_MAIN);
-  if (lv_obj_get_height(obj) <= viewH) {
-    lv_obj_scroll_to_view(obj, LV_ANIM_OFF);
-    return;
-  }
-  lv_area_t parentCoords;
-  lv_area_t objCoords;
-  lv_obj_get_coords(parent, &parentCoords);
-  lv_obj_get_coords(obj, &objCoords);
-  lv_obj_scroll_by(parent, 0, parentCoords.y1 + spaceTop - objCoords.y1, LV_ANIM_OFF);
-}
 } // namespace
 
 namespace display {
 
 static const char *TAG = "ROSTER_LIST_SCREEN";
 
-// Builds the expandable roster list UI and subscribes to roster/loco updates.
+// Builds the roster pages and subscribes to roster/loco updates.
 void RosterListScreen::show(lv_obj_t *parent, std::weak_ptr<Screen> parentScreen) {
   (void)parent;
   isCleanedUp = false;
 
   listItems.clear();
   focusedIndex = -1;
-  expandedAddress = -1;
-  pendingSelectAddress_ = -1;
-  selectProcessQueued_ = false;
   locoPollCursor_ = 0;
 
   // Title
   lbl_title = makeLabel(lvObj_, "Roster", LV_ALIGN_TOP_MID, 0, 8, "label.title", &lv_font_montserrat_30);
 
-  btn_back = makeBottomButtons(lvObj_, {"Back", "button.secondary", [this](lv_event_t *e) { button_back_callback(e); }})
-                 .left;
+  bottomButtons = makeBottomButtons(lvObj_,
+                                    {
+                                        "Back",
+                                        "button.secondary",
+                                        [this](lv_event_t *e) {
+                                          button_back_callback(e);
+                                        },
+                                    },
+                                    {"Prior", "button.secondary",
+                                     [this](lv_event_t *e) {
+                                       button_prior_callback(e);
+                                     }},
+                                    {"Next", "button.secondary", [this](lv_event_t *e) {
+                                       button_next_callback(e);
+                                     }});
 
-  list_roster = makeScreenListView(lvObj_, lbl_title, btn_back);
+  list_roster = makeScreenListView(lvObj_, lbl_title, bottomButtons.left);
+  lv_obj_set_style_pad_all(list_roster, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(list_roster, 0, LV_PART_MAIN);
+  lv_obj_set_flex_flow(list_roster, LV_FLEX_FLOW_ROW);
+  lv_obj_set_scroll_dir(list_roster, LV_DIR_HOR);
+  lv_obj_set_scroll_snap_x(list_roster, LV_SCROLL_SNAP_CENTER);
+  lv_obj_set_scroll_one(list_roster, true);
+  lv_obj_set_scrollbar_mode(list_roster, LV_SCROLLBAR_MODE_OFF);
+  lv_obj_add_event_cb(
+      list_roster,
+      [](lv_event_t *e) {
+        static_cast<RosterListScreen *>(lv_event_get_user_data(e))->handlePageScroll(e);
+      },
+      LV_EVENT_ALL, this);
 
   roster_received_sub = lv_msg_subscribe(
       MSG_DCC_ROSTER_LIST_RECEIVED,
@@ -162,19 +168,19 @@ void RosterListScreen::refreshList() {
     return;
   }
 
+  const int previousAddress = focusedIndex >= 0 && focusedIndex < static_cast<int>(listItems.size())
+                                  ? listItems[focusedIndex]->getAddress()
+                                  : -1;
+  refreshingList_ = true;
+  activeThrottleAddress_.store(-1, std::memory_order_relaxed);
   listItems.clear();
   lv_obj_clean(list_roster);
-
-  int previousExpandedAddress = expandedAddress;
 
   auto loco = Loco::getFirst();
   while (loco != nullptr) {
     if (loco->getSource() == LocoSource::LocoSourceRoster) {
       auto listItem = std::make_shared<RosterListItem>(
           list_roster, listItems.size(), loco,
-          [this](int address) {
-            scheduleSelectAddress(address);
-          },
           [this](int address, int speed, Direction direction) {
             requestThrottle(address, speed, direction);
           },
@@ -193,18 +199,24 @@ void RosterListScreen::refreshList() {
 
   if (listItems.empty()) {
     focusedIndex = -1;
-    expandedAddress = -1;
     locoPollCursor_ = 0;
   } else {
     focusedIndex = 0;
-    expandedAddress = -1;
-    if (previousExpandedAddress >= 0 && getItemByAddress(previousExpandedAddress) != nullptr) {
-      expandedAddress = previousExpandedAddress;
+    for (size_t i = 0; i < listItems.size(); ++i) {
+      if (listItems[i]->getAddress() == previousAddress) {
+        focusedIndex = static_cast<int>(i);
+        break;
+      }
     }
   }
 
-  updateExpandedState();
-  updateFocusedState();
+  lv_obj_update_layout(list_roster);
+  if (focusedIndex >= 0) {
+    lv_obj_scroll_to_x(list_roster, focusedIndex * lv_obj_get_content_width(list_roster), LV_ANIM_OFF);
+  }
+  refreshingList_ = false;
+  updateActiveThrottleAddress();
+  updateBottomButtonsState();
 }
 
 // Removes roster/loco message subscriptions.
@@ -229,9 +241,7 @@ void RosterListScreen::cleanUp() {
   unsubscribeAll();
   listItems.clear();
   focusedIndex = -1;
-  expandedAddress = -1;
-  pendingSelectAddress_ = -1;
-  selectProcessQueued_ = false;
+  activeThrottleAddress_.store(-1, std::memory_order_relaxed);
   locoPollCursor_ = 0;
   lbl_title = nullptr;
   list_roster = nullptr;
@@ -251,49 +261,68 @@ void RosterListScreen::button_back_callback(lv_event_t *e) {
   }
 }
 
-void RosterListScreen::scheduleSelectAddress(int address) {
-  if (isCleanedUp) {
+void RosterListScreen::button_prior_callback(lv_event_t *e) {
+  if (isCleanedUp || listItems.empty() || focusedIndex <= 0)
     return;
-  }
-
-  pendingSelectAddress_ = address;
-  if (selectProcessQueued_) {
-    return;
-  }
-
-  selectProcessQueued_ = true;
-  if (lv_async_call_safe(&RosterListScreen::select_address_trampoline, this) != LV_RESULT_OK) {
-    selectProcessQueued_ = false;
-    selectAddress(address);
+  if (lv_event_get_code(e) == LV_EVENT_CLICKED) {
+    moveFocus(-1);
   }
 }
 
-void RosterListScreen::selectAddress(int address) {
-  if (expandedAddress == address) {
-    expandedAddress = -1;
+void RosterListScreen::button_next_callback(lv_event_t *e) {
+  if (isCleanedUp || listItems.empty() || focusedIndex >= static_cast<int>(listItems.size()) - 1)
+    return;
+  if (lv_event_get_code(e) == LV_EVENT_CLICKED) {
+    moveFocus(1);
+  }
+}
+
+void RosterListScreen::updateBottomButtonsState() {
+  if (isCleanedUp || listItems.empty()) {
+    lv_obj_add_state(bottomButtons.middle, LV_STATE_DISABLED);
+    lv_obj_add_state(bottomButtons.right, LV_STATE_DISABLED);
+    return;
+  }
+
+  if (focusedIndex == 0) {
+    lv_obj_add_state(bottomButtons.middle, LV_STATE_DISABLED);
   } else {
-    expandedAddress = address;
+    lv_obj_clear_state(bottomButtons.middle, LV_STATE_DISABLED);
   }
 
-  for (size_t i = 0; i < listItems.size(); ++i) {
-    if (listItems[i]->getAddress() == address) {
-      focusedIndex = static_cast<int>(i);
-      break;
-    }
+  if (focusedIndex == static_cast<int>(listItems.size()) - 1) {
+    lv_obj_add_state(bottomButtons.right, LV_STATE_DISABLED);
+  } else {
+    lv_obj_clear_state(bottomButtons.right, LV_STATE_DISABLED);
   }
-
-  updateExpandedState();
-  updateFocusedState();
-  updateActiveThrottleAddress();
 }
 
-void RosterListScreen::updateExpandedState() {
-  for (const auto &item : listItems) {
-    const bool expanded = expandedAddress >= 0 && item->getAddress() == expandedAddress;
-    item->setExpanded(expanded);
-    if (expanded) {
-      scroll_item_into_view(item->getLvObj());
+void RosterListScreen::handlePageScroll(lv_event_t *e) {
+  if (isCleanedUp || refreshingList_ || lv_event_get_target(e) != list_roster) {
+    return;
+  }
+  if (lv_event_get_code(e) == LV_EVENT_SCROLL_BEGIN) {
+    activeThrottleAddress_.store(-1, std::memory_order_relaxed);
+  } else if (lv_event_get_code(e) == LV_EVENT_SCROLL_END && !listItems.empty()) {
+    const int32_t width = lv_obj_get_content_width(list_roster);
+    if (width <= 0) {
+      return;
     }
+    lv_point_t scrollEnd;
+    lv_obj_get_scroll_end(list_roster, &scrollEnd);
+    // LVGL can send SCROLL_END when the swipe ends, before snap animation finishes.
+    if (scrollEnd.x != lv_obj_get_scroll_x(list_roster)) {
+      return;
+    }
+    int index = (scrollEnd.x + width / 2) / width;
+    if (index < 0) {
+      index = 0;
+    } else if (index >= static_cast<int>(listItems.size())) {
+      index = static_cast<int>(listItems.size()) - 1;
+    }
+    focusedIndex = index;
+    updateActiveThrottleAddress();
+    updateBottomButtonsState();
   }
 }
 
@@ -316,24 +345,6 @@ std::shared_ptr<RosterListItem> RosterListScreen::getItemByAddress(int address) 
   return nullptr;
 }
 
-void RosterListScreen::updateFocusedState() {
-  for (size_t i = 0; i < listItems.size(); ++i) {
-    auto obj = listItems[i]->getLvObj();
-    if (!obj) {
-      continue;
-    }
-
-    if (static_cast<int>(i) == focusedIndex) {
-      lv_obj_add_state(obj, LV_STATE_FOCUSED);
-      applyFocusOutline(obj, true);
-      scroll_item_into_view(obj);
-    } else {
-      lv_obj_clear_state(obj, LV_STATE_FOCUSED);
-      applyFocusOutline(obj, false);
-    }
-  }
-}
-
 void RosterListScreen::moveFocus(int direction) {
   if (isCleanedUp || listItems.empty() || direction == 0) {
     return;
@@ -350,37 +361,14 @@ void RosterListScreen::moveFocus(int direction) {
   }
 
   focusedIndex = index;
-  updateFocusedState();
+  lv_obj_scroll_to_x(list_roster, index * lv_obj_get_content_width(list_roster), LV_ANIM_OFF);
   updateActiveThrottleAddress();
+  updateBottomButtonsState();
 }
 
 void RosterListScreen::rotaryMoveFocus(int direction) { moveFocus(direction); }
 
-void RosterListScreen::rotaryActivateFocused() {
-  if (isCleanedUp || focusedIndex < 0 || focusedIndex >= static_cast<int>(listItems.size())) {
-    return;
-  }
-  scheduleSelectAddress(listItems[focusedIndex]->getAddress());
-}
-
-void RosterListScreen::select_address_trampoline(void *userData) {
-  auto *self = static_cast<RosterListScreen *>(userData);
-  if (!self) {
-    return;
-  }
-
-  self->selectProcessQueued_ = false;
-  if (self->isCleanedUp) {
-    self->pendingSelectAddress_ = -1;
-    return;
-  }
-
-  const int address = self->pendingSelectAddress_;
-  self->pendingSelectAddress_ = -1;
-  if (address >= 0) {
-    self->selectAddress(address);
-  }
-}
+void RosterListScreen::rotaryActivateFocused() {}
 
 void RosterListScreen::applyLocoState(int address, int speed, Direction direction, int functionMap) {
   auto *loco = Loco::getByAddress(address);
@@ -459,16 +447,14 @@ void RosterListScreen::requestFunction(int address, int function, bool on) {
 
 int RosterListScreen::activeAddressForThrottle() const {
   int address = -1;
-  if (expandedAddress >= 0) {
-    address = expandedAddress;
-  } else if (focusedIndex >= 0 && focusedIndex < static_cast<int>(listItems.size())) {
+  if (focusedIndex >= 0 && focusedIndex < static_cast<int>(listItems.size())) {
     address = listItems[focusedIndex]->getAddress();
   } else if (!listItems.empty()) {
     address = listItems.front()->getAddress();
   }
 
-  ESP_LOGI(TAG, "activeAddressForThrottle expanded=%d focusedIndex=%d result=%d itemCount=%u", expandedAddress,
-           focusedIndex, address, static_cast<unsigned>(listItems.size()));
+  ESP_LOGI(TAG, "activeAddressForThrottle focusedIndex=%d result=%d itemCount=%u", focusedIndex, address,
+           static_cast<unsigned>(listItems.size()));
   return address;
 }
 
@@ -566,7 +552,11 @@ bool RosterListScreen::enqueueThrottleEvent(int type, int32_t delta) {
   if (throttleEventQueue_ == nullptr || !throttleEventTaskRunning_.load(std::memory_order_relaxed)) {
     return false;
   }
-  ThrottleEvent ev{type, delta};
+  const int address = activeThrottleAddress_.load(std::memory_order_relaxed);
+  if (address < 0) {
+    return true;
+  }
+  ThrottleEvent ev{type, delta, address};
   return xQueueSend(throttleEventQueue_, &ev, 0) == pdTRUE;
 }
 
@@ -589,8 +579,8 @@ void RosterListScreen::throttleEventTask() {
       continue;
     }
 
-    const int address = activeThrottleAddress_.load(std::memory_order_relaxed);
-    if (address < 0) {
+    const int address = ev.address;
+    if (address != activeThrottleAddress_.load(std::memory_order_relaxed)) {
       continue;
     }
 

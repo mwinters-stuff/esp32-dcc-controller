@@ -10,8 +10,13 @@ namespace display {
 
 class Screen {
 public:
-  virtual ~Screen() = default;
+  virtual ~Screen() {
+    if (activeScreen_ == this) {
+      activeScreen_ = nullptr;
+    }
+  }
 
+  // Cleans up the outgoing screen before replacing its widgets with this one's.
   virtual void showScreen(std::weak_ptr<Screen> parentScreen = std::weak_ptr<Screen>{});
 
 protected:
@@ -24,6 +29,9 @@ protected:
   std::weak_ptr<Screen> parentScreen_;
 
   lv_obj_t *lvObj_ = nullptr;
+
+private:
+  inline static Screen *activeScreen_ = nullptr;
 };
 
 } // namespace display

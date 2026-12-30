@@ -31,6 +31,7 @@ private:
   esp_timer_handle_t failure_timer = nullptr;
 
 protected:
+  void cleanUp() override { unsubscribeAll(); }
   // WaitingScreen() = default;
 };
 
