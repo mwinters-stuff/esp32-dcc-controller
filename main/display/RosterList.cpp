@@ -21,7 +21,6 @@
 #include "include/lvgl/core/lv_area.h"
 #include "include/lvgl/core/lv_event.h"
 #include "include/lvgl/core/lv_obj.h"
-#include "include/lvgl/core/lv_obj_event.h"
 #include "include/lvgl/core/lv_obj_pos.h"
 #include "include/lvgl/core/lv_obj_scroll.h"
 #include "include/lvgl/core/lv_obj_style.h"
@@ -29,6 +28,8 @@
 #include "include/lvgl/font/lv_font.h"
 #include "include/lvgl/lv_types.h"
 #include "portmacro.h"
+#include "sdkconfig.h"
+#include "soc/gpio_num.h"
 #include "ui/lv_msg.h"
 #include <DCCEXLoco.h>
 #include <atomic>

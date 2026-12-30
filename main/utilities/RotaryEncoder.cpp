@@ -8,8 +8,17 @@
  * dedicated FreeRTOS monitor task so callers receive events on a known stack.
  */
 #include "RotaryEncoder.h"
+#include "button_types.h"
+#include "driver/gpio.h"
+#include "esp_attr.h"
+#include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
+#include "hal/gpio_types.h"
+#include "portmacro.h"
+#include "soc/gpio_num.h"
 
 #include <button_gpio.h>
+#include <cstdint>
 #include <esp_err.h>
 #include <esp_log.h>
 #include <iot_button.h>

@@ -1,5 +1,8 @@
 #pragma once
 
+#include "esp_attr.h"
+#include "portmacro.h"
+#include "soc/gpio_num.h"
 #include <cstdint>
 #include <memory>
 
